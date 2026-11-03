@@ -79,6 +79,16 @@ tự cập nhật `scratch/index.json`.
 4. Sửa lại 2 link `<nav class="lesson-nav">` ở cuối bài, và thêm link "bài sau" vào bài trước đó
 5. `git add scratch/ && git commit -m "Thêm bài Scratch" && git push`
 
+### 3d. Thêm truyện mới (tab "Bach's stories")
+
+Thư mục `stories/` cũng hoạt động như `scratch/`: thả file `.html` vào, GitHub Actions
+tự cập nhật `stories/index.json`.
+
+1. Đặt tên file theo thứ tự tập: `tap-02-ten-truyen.html` (danh sách sắp theo tên file)
+2. Đặt `<title>Tên truyện — Tập 2 · …</title>` — đây là tiêu đề hiện ở danh sách
+3. Thêm link `<a class="back" href="/stories/">← Bach's stories</a>` ở đầu trang để quay lại danh sách
+4. `git add stories/ && git commit -m "Thêm truyện" && git push`
+
 **Vẽ khối lệnh Scratch:** dùng các class trong `assets/css/scratch.css`
 (không cần ảnh chụp màn hình, khối được dựng bằng CSS nên nét trên mọi màn hình):
 

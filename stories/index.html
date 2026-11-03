@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bach's stories — Đông Quân's English Corner</title>
+<meta name="description" content="Truyện tranh tương tác cho bé Bách — lật từng trang, đoán xem ai đang trốn trong tranh.">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="spiral-strip">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+  </div>
+  <div class="header-inner">
+    <a class="brand" href="/"><span class="brand-icon" aria-hidden="true">🏠</span>Đông Quân's English Corner</a>
+    <nav class="main-nav">
+      <a href="/">Home</a>
+      <a href="/timetable/">Timetable</a>
+      <a href="/kmh/">KMH Homework</a>
+      <a href="/grammar/">Grammar Topics</a>
+      <a href="/extra/">Extra Practice</a>
+      <a href="/long-term/">Long-term Assignment</a>
+      <a href="/scratch/">Scratch-ĐQ</a>
+      <a href="/stories/" class="active">Bach&#39;s stories</a>
+      <a href="/blog/">Blog</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-head">
+  <a class="back-home-link" href="/">← Home</a>
+  <p class="eyebrow">Bach's stories</p>
+  <h1>Truyện của bé Bách 🦒</h1>
+  <p>Những cuốn truyện tranh nhỏ để đọc cùng bé. Bấm <strong>Sau</strong> hoặc vuốt để lật trang, rồi cùng bé đoán xem <em>ai đang trốn ở góc tranh</em>.</p>
+</div>
+
+<div class="list-search">
+  <label class="search-field" for="stories-search">
+    <span class="search-icon" aria-hidden="true">🔍</span>
+    <input type="search" id="stories-search" disabled
+           placeholder="Tìm truyện… (ví dụ: savan, ai ở quanh)"
+           aria-label="Tìm truyện theo tiêu đề"
+           autocomplete="off">
+  </label>
+  <p class="search-count" id="stories-count" role="status" aria-live="polite"></p>
+</div>
+
+<div class="item-list" id="item-list">
+  <p class="empty-state">Loading list…</p>
+</div>
+
+<footer class="site-footer">
+  <a class="footer-email" href="mailto:coffee@dongquan.net">☕ coffee@dongquan.net</a>
+</footer>
+
+<script src="/assets/js/list-loader.js" data-folder="/stories/" data-target="item-list" data-noun="truyện" data-search="stories-search" data-count="stories-count"></script>
+</body>
+</html>

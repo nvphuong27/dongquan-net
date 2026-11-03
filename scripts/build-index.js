@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ==============================================================
-// Quét các thư mục grammar/, extra/, long-term/, blog/posts/ và tự sinh
+// Quét các thư mục grammar/, extra/, scratch/, stories/, long-term/, blog/posts/ và tự sinh
 // index.json. Chạy tự động bởi GitHub Actions mỗi khi có push (xem
 // .github/workflows/build-index.yml). Cũng có thể chạy tay:
 //   node scripts/build-index.js
@@ -18,6 +18,7 @@ const TARGETS = [
   { dir: 'grammar', sortByDate: false },
   { dir: 'extra', sortByDate: false },
   { dir: 'scratch', sortByDate: false },
+  { dir: 'stories', sortByDate: false },
   { dir: 'long-term', sortByDate: true, exts: ['.html', '.pdf'] },
   { dir: 'blog/posts', sortByDate: true },
 ];
