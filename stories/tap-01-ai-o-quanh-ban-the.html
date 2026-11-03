@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Ai ở quanh bạn thế? — Tập 1 · Đồng Cỏ Savan</title><meta name="description" content="Truyện tranh tương tác cho bé 0–3 tuổi: đoán xem bạn thú nào đang trốn quanh đồng cỏ savan."><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Ai ở quanh bạn thế? — Tập 1 · Đồng Cỏ Savan</title><meta name="description" content="Bộ truyện tranh tương tác cho bé 0–3 tuổi: đoán xem bạn thú nào đang trốn quanh đồng cỏ, rừng, biển và nông trại."><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <style>
 @font-face {
   font-family: 'Patrick Hand';
@@ -125,9 +125,6 @@ button:disabled{opacity:.4;cursor:default}
 .dots button.on{background:var(--accent);border-color:var(--accent)}
 .hint{color:var(--muted);font-size:14px;text-align:center;min-height:1.4em}
 .pano-a{cursor:pointer}
-.back{display:inline-block;margin-bottom:2px;color:var(--muted);text-decoration:none;font-weight:700;font-size:15px}
-.back:hover{color:var(--accent)}
-body.print .back{display:none}
 .tag{font-family:'Patrick Hand',cursive}
 /* print mode for PDF */
 body.print{padding:0;background:#fff}
@@ -135,13 +132,21 @@ body.print .wrap{max-width:none;gap:0}
 body.print header,body.print .bar,body.print .dots,body.print .hint{display:none}
 body.print .stage{aspect-ratio:auto;width:16in;height:10in;border-radius:0;box-shadow:none;overflow:visible;position:static}
 body.print .page{position:relative;opacity:1;width:16in;height:10in;break-after:page;overflow:hidden}
+.back{display:inline-block;margin-bottom:2px;color:var(--muted);text-decoration:none;font-weight:700;font-size:15px}
+.back:hover{color:var(--accent)}
+body.print .back{display:none}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{padding:8px 16px;font-size:15px}
+.tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+body.print .tabs{display:none}
 </style>
 <div class="wrap">
   <a class="back" href="/stories/">← Bach's stories</a>
   <header>
     <h1>Ai ở quanh bạn thế?</h1>
-    <span class="sub">Tập 1 · Đồng Cỏ Savan · cho bé 0–3 tuổi</span>
+    <span class="sub" id="sub">Bộ sách tranh cho bé 0–3 tuổi</span>
   </header>
+  <nav class="tabs" id="tabs" aria-label="Chọn tập"></nav>
   <div class="stage" id="stage"></div>
   <div class="bar">
     <button id="prev" aria-label="Trang trước">‹ Trước</button>
@@ -149,7 +154,7 @@ body.print .page{position:relative;opacity:1;width:16in;height:10in;break-after:
     <button id="next" aria-label="Trang sau">Sau ›</button>
   </div>
   <div class="dots" id="dots"></div>
-  <div class="hint" id="hint">Bấm “Sau” hoặc vuốt để lật trang. Đoán xem ai đang trốn ở góc tranh nhé!</div>
+  <div class="hint" id="hint"></div>
 </div>
 <script>
 /* ===== Drawing helpers ===== */
@@ -377,8 +382,8 @@ function ground(y, opts={}){
   d += ' L 1640 1020 L -20 1020 Z';
   let grass=''; const r=rng(opts.seed||3);
   for(let i=0;i<40;i++){ const x=r()*1600; const h=14+r()*16;
-    grass+=st(`M ${x-6} ${y+2} L ${x-10} ${y-h} M ${x} ${y+2} L ${x+2} ${y-h-6} M ${x+6} ${y+2} L ${x+12} ${y-h}`,'#93a654',4); }
-  return pa(d,c) + pa(d,'#9c7446','filter="url(#blotch)" opacity="0.55"') + (opts.noGrass?'':grass);
+    grass+=st(`M ${x-6} ${y+2} L ${x-10} ${y-h} M ${x} ${y+2} L ${x+2} ${y-h-6} M ${x+6} ${y+2} L ${x+12} ${y-h}`,opts.grass||'#93a654',4); }
+  return pa(d,c) + pa(d,opts.dark||'#9c7446','filter="url(#blotch)" opacity="0.55"') + (opts.noGrass?'':grass);
 }
 function water(y, opts={}){
   const top = `M -20 ${y} Q 200 ${y-8} 400 ${y} T 800 ${y} T 1200 ${y} T 1640 ${y} L 1640 1020 L -20 1020 Z`;
@@ -404,6 +409,395 @@ function acacia(x,y,h,s=1){
     st(`M ${x} ${top+70} Q ${x+110*s} ${top+20} ${x+240*s} ${top+18}`,BRANCH,12*s) +
     el(x-150*s,top,200*s,38*s,'#7ea64c') + el(x+130*s,top-6,190*s,36*s,'#8fb45a') + el(x-10*s,top-30*s,170*s,34*s,'#86ad52');
 }
+
+/* ===== Book 2: Rừng nhiệt đới ===== */
+A.tiger = (() => {
+  const O='#e98a3b', K='#3a2a22', W='#fbf1e2', D='#cf7630';
+  let s=''; for(let x=-100;x<=120;x+=30) s+=st(`M ${x} -234 Q ${x+12} -205 ${x} -180`,K,10);
+  return st('M 135 -190 Q 212 -180 214 -252',O,14) + st('M 196 -196 l 14 -6 M 208 -222 l 14 -2',K,6) + ci(214,-256,9,K) +
+    leg(-75,-140,0,32,D) + leg(105,-140,0,32,D) +
+    `<defs><clipPath id="tgc"><ellipse cx="0" cy="-172" rx="140" ry="62"/></clipPath></defs>` +
+    el(0,-172,140,62,O) + `<g clip-path="url(#tgc)">${s}${el(-10,-118,120,20,W)}</g>` +
+    leg(-112,-140,0,32,O) + leg(70,-140,0,32,O) +
+    st('M -126 -100 l 22 0 M 58 -100 l 22 0 M -126 -70 l 22 0 M 58 -70 l 22 0',K,6) +
+    [-112,-75,70,105].map(x=>el(x,-6,20,10,W)).join('') +
+    ci(-182,-250,17,O) + ci(-182,-250,8,K) + ci(-98,-250,17,O) + ci(-98,-250,8,K) +
+    ci(-140,-202,60,O) + el(-166,-180,30,22,W) + el(-114,-180,30,22,W) +
+    st('M -140 -260 L -140 -240 M -160 -254 L -154 -238 M -120 -254 L -126 -238 M -198 -208 L -180 -203 M -198 -192 L -182 -190 M -82 -208 L -100 -203 M -82 -192 L -98 -190',K,5) +
+    pa('M -152 -196 L -128 -196 L -140 -184 Z',INK) + st('M -140 -184 L -140 -176 M -154 -172 Q -140 -164 -126 -172',INK,3) +
+    eye(-160,-214,9) + eye(-120,-214,9);
+})();
+
+A.boar = (() => {
+  const C='#7a5a40', D='#5c4230', S='#c49a85';
+  return leg(-50,-90,0,24,D) + leg(90,-90,0,24,D) + st('M 135 -130 q 18 -6 12 -22',D,5) +
+    el(10,-120,132,62,C) + leg(-80,-90,0,24,C) + leg(60,-90,0,24,C) +
+    [-80,-50,60,90].map(x=>`<rect x="${x-12}" y="-12" width="24" height="12" rx="4" fill="#3a2a20"/>`).join('') +
+    st('M -80 -176 l -6 -14 M -50 -181 l -4 -16 M -20 -183 l -2 -16 M 10 -183 l 0 -14 M 40 -180 l 2 -12',D,6) +
+    pa('M -96 -172 L -198 -122 Q -216 -96 -196 -84 L -96 -66 Z',C) +
+    pa('M -124 -168 L -104 -208 L -90 -164 Z',D) +
+    el(-202,-102,14,19,S) + ci(-206,-108,3,D) + ci(-206,-96,3,D) +
+    st('M -182 -86 Q -194 -108 -178 -120','#f3ecdc',6) + eye(-150,-140,8);
+})();
+
+A.sloth = (() => {
+  const C='#a08770', D='#6b5442', F='#e8d6bb';
+  return st('M -78 0 Q -72 40 -58 74',C,24) + st('M 92 0 Q 88 40 66 76',C,24) +
+    st('M -86 -2 l -6 -12 M -76 -4 l 0 -14 M 84 -2 l -4 -14 M 96 -2 l 4 -12',D,4) +
+    el(0,92,98,56,C) + st('M -40 70 Q 0 90 40 70 M -30 100 Q 10 116 50 98',D,3,'opacity="0.5"') +
+    st('M -50 0 Q -40 40 -30 70',D,20) + st('M 60 0 Q 50 40 40 72',D,20) +
+    ci(-92,108,44,C) + el(-94,114,34,28,F) +
+    el(-108,108,13,8,D,'transform="rotate(-18 -108 108)"') + el(-80,108,13,8,D,'transform="rotate(18 -80 108)"') +
+    eye(-108,108,6) + eye(-80,108,6) + el(-94,122,6,4,INK) + st('M -104 130 Q -94 136 -84 130',D,3);
+})();
+
+A.squirrel = (() => {
+  const C='#b8683a', L='#d48a55', B='#f0d2b0';
+  return pa('M 28 -22 C 115 -30 125 -160 62 -196 C 36 -210 14 -176 46 -152 C 82 -122 62 -72 22 -62 Z',L) +
+    st('M 40 -60 C 80 -90 90 -140 58 -175',C,4,'opacity="0.6"') +
+    el(0,-62,42,58,C) + el(-12,-52,24,38,B) + el(-14,-4,22,8,C) + el(18,-4,20,8,C) +
+    pa('M -36 -142 L -26 -176 L -12 -146 Z',C) + ci(-26,-122,33,C) + el(-48,-112,14,10,B) +
+    ci(-58,-116,4,INK) + eye(-34,-128,8) + ci(-46,-78,12,'#8a5a2b') + el(-46,-90,12,5,'#5e3b1c') +
+    st('M -30 -88 L -42 -80',C,10);
+})();
+
+A.parrot = (() => {
+  const R='#d8403a', B='#3f78c8', Y='#f2c33f';
+  return pa('M 8 -40 L 42 124 L 12 128 L -12 -30 Z',B) + pa('M 4 -30 L 26 110 L 14 112 Z',R) +
+    el(0,-80,42,70,R) +
+    pa('M 6 -124 Q 58 -92 42 12 Q 10 -18 -6 -60 Z',B) + st('M 12 -112 Q 42 -92 38 -60',Y,10) +
+    ci(-10,-150,37,R) + el(-24,-150,19,15,'#fff5ea') + eye(-24,-152,7) +
+    pa('M -42 -162 Q -78 -152 -62 -116 Q -56 -134 -40 -136 Z','#efe4cf') +
+    pa('M -44 -138 Q -56 -128 -48 -120 L -36 -132 Z','#3a3434') +
+    st('M -10 -10 L -14 4 M 10 -10 L 12 4','#8a8a8a',6);
+})();
+
+A.orangutan = (() => {
+  const C='#c25e25', F='#e7b48c', D='#9a4519';
+  return el(-36,-10,42,22,C) + el(36,-10,42,22,C) +
+    el(0,-92,72,86,C) + el(0,-80,44,58,'#d8763a') +
+    st('M -56 -142 Q -100 -80 -82 -12',D,26) + st('M 56 -142 Q 100 -80 82 -12',D,26) +
+    ci(-82,-6,16,F) + ci(82,-6,16,F) +
+    st('M -30 -240 l -10 -22 M -10 -246 l -4 -24 M 12 -246 l 4 -24 M 32 -240 l 10 -22',C,9) +
+    ci(0,-196,54,C) + el(-36,-190,20,30,F) + el(36,-190,20,30,F) + el(0,-186,36,38,F) +
+    eye(-15,-200,8) + eye(15,-200,8) + ci(-5,-184,2.5,D) + ci(5,-184,2.5,D) +
+    el(0,-164,22,9,'#d29a78') + st('M -14 -164 Q 0 -156 14 -164',D,3);
+})();
+
+A.hornbill = (() => {
+  const K='#2e2a2a', W='#f3efe6', Y='#f6cf4a';
+  return pa('M 0 -20 Q 40 -150 164 -184 L 152 -152 L 174 -142 L 152 -120 Q 92 -60 52 -10 Z','#232020') +
+    st('M 30 -40 Q 80 -110 150 -140',W,9,'opacity="0.85"') +
+    pa('M 70 -12 L 192 -24 L 194 22 L 70 16 Z',W) + st('M 150 -20 L 150 20',K,16) +
+    el(0,0,86,36,K) + el(-70,-4,32,26,W) + ci(-96,-14,27,K) +
+    pa('M -108 -36 Q -150 -62 -182 -42 L -150 -30 Q -126 -30 -110 -28 Z','#f2a732') +
+    pa('M -116 -28 Q -170 -30 -204 -4 Q -160 -12 -116 -4 Z',Y) + eye(-100,-20,7) +
+    pa('M -10 -4 Q 30 80 152 112 L 142 86 L 162 80 L 140 66 Q 80 30 40 6 Z','#3a3434') +
+    st('M 20 20 Q 70 70 130 90',W,8,'opacity="0.85"');
+})();
+
+A.snake = (() => {
+  const G='#5c9c4a', D='#3f7a35';
+  const d='M 130 -14 C 86 30 44 -40 0 0 C -32 30 -12 92 10 142 C 30 202 0 262 -46 252';
+  return st(d,G,30) + st(d,D,12,'stroke-dasharray="1 38"') +
+    el(-62,250,32,21,G) + eye(-66,242,8) + st('M -94 254 L -112 254 M -112 254 l -8 -6 M -112 254 l -8 6','#d9473a',3);
+})();
+
+A.chameleon = (() => {
+  const C='#7cc05a', D='#4f8f3a', L='#b5e08a';
+  return st('M 84 -52 Q 152 -42 152 0 Q 152 32 120 26 Q 104 20 116 4',C,16) +
+    st('M 46 -26 L 60 0',D,13) + st('M -40 -26 L -52 0',D,13) +
+    el(0,-60,92,46,C) + st('M -60 -60 Q 0 -30 70 -60',L,8) + st('M -40 -88 Q 0 -110 60 -92',D,8,'stroke-dasharray="6 8"') +
+    st('M 56 -26 L 70 0',C,14) + st('M -30 -26 L -40 0',C,14) +
+    pa('M -66 -96 L -146 -62 L -78 -28 Z',C) + pa('M -66 -96 L -100 -112 L -96 -84 Z',D) +
+    ci(-96,-66,21,'#8fd06a') + eye(-98,-68,9) + st('M -140 -54 Q -118 -46 -96 -48',D,3);
+})();
+
+A.butterfly = (() => {
+  const O='#f08a3a', Y='#f2b13a', K='#3a2f2a';
+  return el(-62,-42,62,52,O) + el(62,-42,62,52,O) + el(-46,36,42,36,Y) + el(46,36,42,36,Y) +
+    ci(-80,-60,12,'#fff6e8') + ci(80,-60,12,'#fff6e8') + ci(-50,40,9,'#fff6e8') + ci(50,40,9,'#fff6e8') +
+    st('M -110 -40 Q -80 0 -20 -10 M 110 -40 Q 80 0 20 -10',K,3,'opacity="0.5"') +
+    el(0,4,11,56,K) + ci(0,-60,14,K) + eye(-6,-62,5) + eye(6,-62,5) +
+    st('M -4 -72 Q -20 -112 -32 -116 M 4 -72 Q 20 -112 32 -116',K,4) + ci(-32,-116,6,K) + ci(32,-116,6,K);
+})();
+
+A.snail = (() => {
+  const B='#e6c48f', S='#c46a3a', D='#8d4422';
+  return pa('M -122 0 Q -132 -42 -100 -52 L 82 -20 Q 112 -6 100 0 Z',B) +
+    st('M -112 -46 L -128 -96 M -96 -48 L -102 -102',B,8) + eye(-128,-100,9) + eye(-102,-106,9) +
+    ci(10,-82,70,S) + st('M 10 -82 m -10 0 a 10 10 0 1 1 20 0 a 24 24 0 1 1 -44 4 a 40 40 0 1 1 80 -4',D,8) +
+    st('M -126 -22 Q -118 -16 -110 -22',D,3);
+})();
+
+A.frog = (() => {
+  const C='#6fbf4f', D='#4c9636', B='#d7eb9a';
+  return el(52,-26,56,28,D) + el(14,-5,42,9,D) +
+    el(0,-60,86,58,C) + el(-16,-38,56,34,B) +
+    st('M -46 -40 L -56 0',C,16) + el(-64,-4,20,7,C) +
+    ci(-50,-116,25,C) + ci(-4,-120,25,C) + eye(-50,-118,13) + eye(-4,-122,13) +
+    st('M -82 -70 Q -40 -48 4 -72',D,4) + el(-70,-62,9,6,'#f2a5a8');
+})();
+
+A.turtle = (() => {
+  const S='#8a6a3a', L='#b38b52', K='#a6b86a', D='#6f5530';
+  return el(-70,-10,18,14,K) + el(82,-10,18,14,K) + pa('M 110 -34 L 140 -24 L 112 -20 Z',K) +
+    el(-128,-50,34,24,K) + eye(-140,-58,8) + st('M -156 -44 Q -148 -38 -140 -44',D,3) +
+    pa('M -102 -36 Q -92 -150 10 -152 Q 112 -150 118 -36 Z',S) +
+    pa('M -40 -60 Q -36 -120 10 -122 Q 56 -120 60 -60 Z',L) + el(-64,-62,22,26,L) + el(86,-62,22,26,L) +
+    st('M -104 -36 L 120 -36',D,12);
+})();
+
+A.ant = (() => {
+  const K='#3a2a28';
+  return st('M -10 -30 L -34 0 M 6 -30 L 6 0 M 20 -30 L 46 0',K,5) +
+    el(62,-38,42,30,K) + el(8,-36,24,17,K) + ci(-40,-44,27,K) +
+    st('M -50 -66 Q -60 -96 -80 -100 M -36 -68 Q -36 -100 -20 -110',K,4) +
+    eye(-52,-50,8) + st('M -62 -30 Q -54 -24 -46 -30','#fff',2.5) +
+    el(-76,-86,14,9,'#8fb45a','transform="rotate(-20 -76 -86)"');
+})();
+
+A.pangolin = (() => {
+  const C='#a07a52', D='#7d5a3a', H='#c9a27a';
+  let sc=''; for(let row=0;row<4;row++) for(let x=-110;x<=120;x+=26) sc+=st(`M ${x+(row%2)*13-12} ${-112+row*24} q 12 14 24 0`,D,4);
+  return pa('M 100 -96 Q 204 -64 212 0 L 170 0 Q 150 -40 100 -32 Z',C) +
+    st('M 20 -20 L 26 0 M 70 -20 L 78 0 M -60 -20 L -64 0',D,16) +
+    `<defs><clipPath id="pgc"><ellipse cx="0" cy="-70" rx="122" ry="62"/></clipPath></defs>` +
+    el(0,-70,122,62,C) + `<g clip-path="url(#pgc)">${sc}</g>` +
+    pa('M -102 -84 L -184 -36 Q -190 -24 -172 -22 L -102 -30 Z',H) + eye(-132,-58,7) + ci(-182,-28,4,INK);
+})();
+
+/* ===== Book 3: Đại dương ===== */
+A.clown = '<use href="#a-fish"/>';
+A.dolphin = (() => {
+  const C='#6fa0c8', D='#5584ac', L='#d9ecf5';
+  return pa('M 146 0 L 192 -42 L 176 0 L 192 42 Z',D) + pa('M 0 -48 Q 20 -96 52 -102 Q 40 -70 50 -50 Z',D) +
+    pa('M -150 10 Q -120 -42 -20 -52 Q 100 -56 150 0 Q 120 -10 100 -4 Q 40 22 -60 26 Q -110 26 -150 10 Z',C) +
+    pa('M -140 14 Q -60 32 60 10 Q -20 6 -120 4 Z',L) + pa('M -148 10 L -188 18 Q -178 26 -144 22 Z',C) +
+    pa('M -40 16 Q -30 58 0 62 Q -10 36 -10 16 Z',D) + eye(-112,-8,8) + st('M -180 20 Q -160 24 -140 18',D,3);
+})();
+A.whale = (() => {
+  const C='#4f78a8', D='#3e6290', L='#c9dcec';
+  return st('M -150 -130 Q -170 -170 -195 -175 M -150 -130 Q -150 -175 -140 -190 M -150 -130 Q -130 -170 -105 -175','#bfe3ee',7) +
+    pa('M -260 0 Q -260 -122 -60 -122 Q 140 -122 220 -40 L 302 -92 Q 312 -50 292 -20 Q 312 10 302 42 L 220 10 Q 100 92 -100 92 Q -260 92 -260 0 Z',C) +
+    pa('M -252 30 Q -150 84 50 78 Q -100 62 -252 18 Z',L) +
+    st('M -220 44 Q -140 70 -40 72 M -200 56 Q -130 76 -60 78',D,3,'opacity="0.6"') +
+    pa('M -100 52 Q -60 134 -20 124 Q -30 82 -50 52 Z',D) + eye(-182,8,10) + st('M -258 22 Q -200 42 -150 30',D,4);
+})();
+A.jelly = (() => {
+  const P='#e9a0c8', D='#d07fb0';
+  let t=''; for(let i=0;i<5;i++){ const x=-48+i*24; t+=st(`M ${x} 0 q 12 30 0 60 q -12 30 0 60 q 10 24 0 46`,P,6); }
+  return t + st('M -10 0 q 20 50 0 120 M 10 0 q -18 50 2 110',D,12) +
+    pa('M -72 0 Q -72 -92 0 -92 Q 72 -92 72 0 Q 54 -12 36 0 Q 18 -12 0 0 Q -18 -12 -36 0 Q -54 -12 -72 0 Z',P) +
+    el(-30,-60,14,8,'#fff','opacity="0.5"') + eye(-20,-38,8) + eye(20,-38,8) + st('M -10 -20 Q 0 -12 10 -20',D,3);
+})();
+A.urchin = (() => {
+  const C='#6a3f78', D='#4f2c5c';
+  let sp=''; for(let i=0;i<22;i++){ const a=Math.PI+i/21*Math.PI; sp+=st(`M 0 -40 L ${Math.cos(a)*92} ${-40+Math.sin(a)*92}`,i%2?C:D,6); }
+  return sp + el(0,-36,52,38,C) + eye(-16,-44,8) + eye(16,-44,8) + st('M -10 -26 Q 0 -20 10 -26','#f2c6e0',3);
+})();
+A.shrimp = (() => {
+  const C='#f2876a', D='#d9664a';
+  const segs=[[-50,-62,30,26],[-14,-64,28,26],[20,-60,26,24],[48,-50,22,20],[68,-34,18,16]];
+  return st('M -116 -66 Q -200 -124 -232 -62 M -112 -60 Q -180 -94 -214 -40',D,3) +
+    st('M -60 -38 L -66 -6 M -30 -40 L -34 -8 M 0 -38 L 2 -8 M 26 -34 L 32 -8',D,4) +
+    segs.map(([x,y,a,b])=>el(x,y,a,b,C)).join('') + pa('M 76 -24 L 112 -40 L 104 -14 L 116 6 L 76 -10 Z',D) +
+    el(-86,-62,40,28,C) + st('M -122 -72 L -160 -84',C,6) + st('M -104 -82 L -110 -96',D,4) + eye(-110,-98,8);
+})();
+A.seahorse = (() => {
+  const C='#f2b33a', D='#d8902a', L='#f7d07a';
+  return st('M 14 -40 Q 40 0 20 50 Q 6 90 30 110 Q 50 126 30 136 Q 10 140 16 122',C,26) +
+    st('M 30 110 Q 46 124 30 134',C,14) + pa('M 30 -20 Q 62 -6 40 30 Z',L) +
+    el(0,-40,34,52,C) + el(-12,-30,16,34,L) +
+    el(-14,-92,30,24,C) + pa('M -38 -96 L -78 -90 L -78 -80 L -38 -82 Z',C) +
+    st('M -6 -114 l 6 -14 M 8 -108 l 10 -10 M 18 -94 l 12 -4',D,5) + eye(-20,-96,8);
+})();
+A.ray = (() => {
+  const C='#7e8fa8', D='#6c7c94', L='#a9b7ca';
+  return st('M 140 8 Q 230 22 284 0',D,6) +
+    pa('M -150 0 Q -60 -92 40 -40 Q 120 -10 150 10 Q 60 32 -20 52 Q -100 52 -150 0 Z',C) +
+    ci(0,-10,8,L) + ci(30,10,6,L) + ci(-30,20,7,L) + ci(60,-8,5,L) +
+    eye(-104,-16,8) + eye(-80,-26,8) + st('M -130 10 Q -112 20 -96 10',D,3);
+})();
+A.octopus = (() => {
+  const C='#e5735a', D='#c85a44', L='#f6b3a2';
+  let t=''; const xs=[-70,-42,-14,14,42,70];
+  xs.forEach((x,i)=>{ const dir = x<0?-1:1; t+=st(`M ${x*0.7} -70 Q ${x} -20 ${x+dir*20} -10 Q ${x+dir*44} -4 ${x+dir*34} -26`,i%2?D:C,22); });
+  return t + el(0,-122,76,72,C) + ci(-40,-150,8,L) + ci(30,-165,6,L) + ci(48,-140,9,L) +
+    eye(-26,-116,14) + eye(26,-116,14) + st('M -14 -90 Q 0 -80 14 -90',D,4);
+})();
+A.crab = (() => {
+  const C='#e2593c', D='#c04530';
+  let legs=''; for(let i=0;i<3;i++){ legs+=st(`M ${-50-i*14} -40 Q ${-90-i*12} -30 ${-96-i*12} 0`,D,7)+st(`M ${50+i*14} -40 Q ${90+i*12} -30 ${96+i*12} 0`,D,7); }
+  return legs + st('M -66 -64 Q -106 -82 -112 -110',C,16) + st('M 66 -64 Q 106 -82 112 -110',C,16) +
+    el(-118,-128,28,22,C) + el(118,-128,28,22,C) + pa('M -120 -148 L -112 -128 L -100 -146 Z','#fdf8ee') + pa('M 120 -148 L 112 -128 L 100 -146 Z','#fdf8ee') +
+    el(0,-56,82,48,C) + st('M -24 -96 L -28 -126 M 24 -96 L 28 -126',C,8) + eye(-28,-130,10) + eye(28,-130,10) +
+    st('M -16 -48 Q 0 -38 16 -48',D,4);
+})();
+A.starfish = (() => {
+  const C='#f29a3a', L='#f9c77a';
+  let p=''; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, r=i%2?32:76; p+=(i?' L ':'M ')+(Math.cos(a)*r).toFixed(1)+' '+(-48+Math.sin(a)*r*0.8).toFixed(1); }
+  return pa(p+' Z',C,`stroke="${C}" stroke-width="18" stroke-linejoin="round"`) +
+    ci(-30,-60,4,L) + ci(30,-60,4,L) + ci(0,-100,4,L) + ci(-40,-20,4,L) + ci(40,-20,4,L) +
+    eye(-12,-54,8) + eye(12,-54,8) + st('M -8 -38 Q 0 -32 8 -38','#c86e20',3);
+})();
+A.shark = (() => {
+  const C='#7c8da0', D='#66778b', L='#e6edf2';
+  return pa('M -12 -52 L 38 -132 L 70 -50 Z',D) +
+    pa('M -200 0 Q -150 -60 0 -56 Q 120 -50 190 -10 L 252 -62 Q 246 -10 236 0 Q 246 20 252 52 L 190 10 Q 100 46 -40 42 Q -170 36 -200 0 Z',C) +
+    pa('M -192 6 Q -100 40 60 30 Q -60 20 -180 -2 Z',L) + pa('M -60 26 L -20 92 L 10 30 Z',D) +
+    st('M -100 -14 q -6 14 0 26 M -86 -14 q -6 14 0 26 M -72 -14 q -6 14 0 26',D,3) +
+    eye(-142,-14,9) + st('M -186 8 Q -168 18 -148 12',D,3);
+})();
+A.seal = (() => {
+  const C='#8c949c', D='#727a83', L='#b8c0c7';
+  return pa('M 180 -16 L 222 -42 L 216 -10 L 226 16 Z',D) +
+    pa('M -100 -20 Q -112 -122 -60 -160 Q -20 -170 -4 -120 Q 20 -60 120 -40 Q 182 -30 190 -10 Q 150 0 100 0 L -80 0 Q -100 0 -100 -20 Z',C) +
+    ci(20,-50,6,L) + ci(60,-36,5,L) + ci(-30,-80,6,L) +
+    pa('M -50 -22 Q -30 12 2 6 Q -20 -10 -30 -32 Z',D) +
+    ci(-64,-166,40,C) + el(-94,-154,22,15,L) + ci(-110,-160,7,INK) +
+    st('M -96 -150 l -26 -4 M -96 -146 l -24 6',INK,2) + eye(-70,-178,9);
+})();
+A.gull = (() => {
+  const W='#fbfaf6', G='#aab4bf';
+  return pa('M -10 -10 Q 30 -102 142 -112 Q 102 -62 40 0 Z',G) + pa('M 110 -100 L 142 -112 L 120 -86 Z',INK) +
+    pa('M 58 -8 L 104 -4 L 58 12 Z',W) + el(0,0,72,28,W) + ci(-70,-8,22,W) +
+    pa('M -90 -10 L -124 -4 L -90 2 Z','#f2b632') + ci(-104,-2,3,'#d9473a') + eye(-74,-12,6) +
+    pa('M -10 0 Q 40 62 142 72 Q 92 30 40 6 Z','#bfc7cf');
+})();
+
+/* ===== Book 4: Nông trại ===== */
+A.dog = (() => {
+  const C='#d9a46a', D='#b9834c', W='#fbf1e2';
+  return leg(-55,-120,0,24,D) + leg(80,-120,0,24,D) +
+    st('M 104 -148 Q 152 -190 122 -212 Q 100 -202 116 -186',C,14) +
+    el(0,-132,112,50,C) + leg(-82,-120,0,24,C) + leg(52,-120,0,24,C) +
+    [-82,-55,52,80].map(x=>el(x,-5,16,8,W)).join('') +
+    el(-90,-142,32,40,W) +
+    pa('M -128 -222 L -118 -272 L -96 -226 Z',C) + pa('M -100 -220 L -80 -264 L -74 -214 Z',D) +
+    ci(-110,-192,44,C) + el(-150,-178,30,21,W) + ci(-178,-184,8,INK) +
+    st('M -176 -166 Q -160 -158 -146 -166',INK,3) + eye(-122,-202,9);
+})();
+A.sheep = (() => {
+  const W='#fbf6ea', D='#4a3f3a';
+  let wool=''; for(let i=0;i<14;i++){ const a=i/14*Math.PI*2; wool+=ci(Math.cos(a)*100,-122+Math.sin(a)*52,30,W); }
+  return [-70,-45,50,75].map(x=>leg(x,-90,0,16,D)).join('') + wool + el(0,-122,104,58,W) +
+    el(-150,-132,22,9,D,'transform="rotate(-20 -150 -132)"') + el(-92,-132,22,9,D,'transform="rotate(20 -92 -132)"') +
+    el(-120,-128,32,40,D) + ci(-130,-164,13,W) + ci(-112,-168,13,W) + ci(-120,-158,12,W) +
+    eye(-132,-132,8) + eye(-108,-132,8) + st('M -128 -104 Q -120 -98 -112 -104','#f2c6c0',3);
+})();
+A.goat = (() => {
+  const C='#ece6da', D='#8a7d6c';
+  return leg(-50,-112,0,18,'#d8d0c2') + leg(80,-112,0,18,'#d8d0c2') + st('M 98 -150 L 112 -172',C,10) +
+    el(10,-132,100,48,C) + leg(-76,-112,0,18,C) + leg(54,-112,0,18,C) +
+    [-76,-50,54,80].map(x=>`<rect x="${x-9}" y="-10" width="18" height="10" rx="3" fill="${D}"/>`).join('') +
+    pa('M -80 -150 L -110 -196 L -84 -206 L -50 -160 Z',C) +
+    st('M -112 -222 Q -90 -262 -60 -240',D,8) +
+    el(-120,-186,26,44,C,'transform="rotate(-40 -120 -186)"') +
+    el(-94,-208,20,8,C,'transform="rotate(-20 -94 -208)"') +
+    pa('M -150 -158 L -146 -128 L -136 -156 Z',C) + ci(-150,-166,3,INK) + eye(-120,-200,8);
+})();
+A.horse = (() => {
+  const C='#a8683e', D='#5a3a26', L='#c98c5e';
+  return leg(-86,-170,0,28,'#93592f') + leg(104,-170,0,28,'#93592f') +
+    st('M 148 -220 Q 190 -190 176 -110',D,20) +
+    el(0,-195,150,70,C) + leg(-118,-170,0,28,C) + leg(72,-170,0,28,C) +
+    [-118,-86,72,104].map(x=>`<rect x="${x-14}" y="-16" width="28" height="16" rx="5" fill="${D}"/>`).join('') +
+    pa('M -105 -245 L -160 -345 Q -180 -372 -212 -338 L -150 -185 Z',C) +
+    el(-215,-300,66,31,C,'transform="rotate(-50 -215 -300)"') + el(-247,-262,26,24,L) + ci(-258,-268,4,D) +
+    st('M -104 -250 L -168 -350',D,16) + el(-178,-360,10,22,C,'transform="rotate(-25 -178 -360)"') +
+    eye(-206,-312,10) + st('M -258 -248 Q -248 -244 -238 -250',D,3);
+})();
+A.cow = (() => {
+  const W='#fbf8f1', K='#3a3333', P='#f0b6b0';
+  const legsX=[-105,-75,75,105];
+  const shape = legsX.map(x=>leg(x,-150,0,30,W)).join('') + el(0,-172,142,72,W);
+  const spots = el(-40,-200,46,30,K) + el(70,-150,40,34,K) + el(120,-210,30,24,K) + el(-90,-130,22,20,K) + el(75,-60,18,30,K);
+  return st('M 140 -190 Q 168 -150 160 -90',W,7) + el(160,-84,8,16,K) +
+    `<defs><clipPath id="cwc">${shape}</clipPath></defs>` + shape + `<g clip-path="url(#cwc)">${spots}</g>` +
+    legsX.map(x=>`<rect x="${x-15}" y="-14" width="30" height="14" rx="5" fill="${K}"/>`).join('') + el(60,-104,26,14,P) +
+    st('M -170 -246 Q -180 -268 -168 -276 M -122 -246 Q -112 -268 -124 -276','#efe6cc',9) +
+    el(-196,-226,24,11,W,'transform="rotate(-15 -196 -226)"') + el(-98,-226,24,11,W,'transform="rotate(15 -98 -226)"') +
+    el(-146,-200,46,52,W) + el(-140,-224,20,14,K) + el(-150,-160,42,26,P) + ci(-166,-162,5,'#c98a85') + ci(-136,-162,5,'#c98a85') +
+    eye(-164,-206,9) + eye(-128,-206,9);
+})();
+A.rooster = (() => {
+  const R='#c8502e', O='#e07a30', G='#2f5d3a', Y='#e8b23a';
+  return st('M 40 -110 Q 112 -176 92 -58',G,18) + st('M 36 -98 Q 96 -150 84 -50','#1f3a28',14) + st('M 30 -90 Q 76 -120 70 -48',O,12) +
+    st('M -10 -44 L -16 0 M 16 -44 L 18 0 M -26 0 L -6 0 M 8 0 L 28 0',Y,7) +
+    el(0,-90,62,50,R) + el(10,-84,34,24,'#a43e22') +
+    ci(-40,-152,30,O) + pa('M -66 -176 Q -64 -196 -52 -184 Q -48 -204 -36 -188 Q -30 -204 -20 -180 L -26 -170 L -60 -170 Z','#d9332a') +
+    el(-60,-122,8,13,'#d9332a') + pa('M -68 -156 L -90 -148 L -68 -140 Z',Y) + eye(-48,-158,8);
+})();
+A.chick = (() => {
+  const Y='#f7d24a', O='#f2a03a';
+  return st('M -6 -16 L -10 0 M 10 -16 L 12 0',O,5) + ci(0,-46,40,Y) + st('M 4 -52 Q 26 -40 18 -22','#e8b62e',6) +
+    ci(-30,-86,26,Y) + pa('M -52 -90 L -66 -84 L -52 -78 Z',O) + eye(-36,-92,7);
+})();
+A.pig = (() => {
+  const P='#f2a5a8', D='#e98a90';
+  return leg(-45,-70,0,26,D) + leg(80,-70,0,26,D) + st('M 118 -110 q 26 -10 14 -26 q -12 -8 -10 6',D,5) +
+    el(0,-102,122,70,P) + leg(-72,-70,0,26,P) + leg(52,-70,0,26,P) +
+    pa('M -120 -150 L -104 -186 L -84 -150 Z',D) + ci(-112,-116,50,P) + pa('M -94 -152 L -70 -180 L -64 -140 Z',D) +
+    el(-160,-104,18,23,D) + el(-162,-112,4,6,'#c86a72') + el(-162,-96,4,6,'#c86a72') +
+    eye(-124,-130,8) + st('M -146 -80 Q -134 -72 -122 -80','#c86a72',3) + ci(20,-70,10,'#b98a6a','opacity="0.5"');
+})();
+A.bee = (() => {
+  const Y='#f4c430', K='#3a2f2a';
+  return el(-6,-46,26,36,'#e6f2f7','opacity="0.85" stroke="#b9d3de" stroke-width="3"') + el(22,-40,22,30,'#e6f2f7','opacity="0.85" stroke="#b9d3de" stroke-width="3"') +
+    pa('M 46 -6 L 70 0 L 46 6 Z',K) +
+    `<defs><clipPath id="bec"><ellipse cx="0" cy="0" rx="52" ry="36"/></clipPath></defs>` +
+    el(0,0,52,36,Y) + `<g clip-path="url(#bec)"><rect x="-6" y="-40" width="14" height="80" fill="${K}"/><rect x="24" y="-40" width="12" height="80" fill="${K}"/></g>` +
+    ci(-52,-4,24,K) + st('M -60 -26 Q -70 -50 -84 -52 M -48 -28 Q -46 -52 -34 -58',K,3) + eye(-60,-8,8) + st('M -70 8 Q -62 14 -54 8','#f4c430',2.5);
+})();
+A.duck = (() => {
+  const W='#fbf6ea', G='#e8e0cf', O='#f2a03a';
+  return pa('M -62 -20 Q -62 -72 0 -72 Q 60 -72 90 -52 L 112 -72 Q 106 -30 80 -10 Q 40 0 -40 0 Q -62 -5 -62 -20 Z',W) +
+    el(22,-38,42,20,G) + st('M -40 -60 L -46 -96',W,26) + ci(-50,-102,30,W) +
+    pa('M -76 -104 Q -108 -102 -108 -90 Q -92 -86 -72 -90 Z',O) + eye(-56,-110,7);
+})();
+A.buffalo = (() => {
+  const C='#5a585c', D='#48464a', L='#7a777a', H='#d8cdb8';
+  return leg(-80,-150,0,34,D) + leg(110,-150,0,34,D) + st('M 150 -200 Q 172 -160 164 -100',C,7) + el(164,-94,8,16,D) +
+    el(0,-172,152,76,C) + leg(-112,-150,0,34,C) + leg(80,-150,0,34,C) +
+    st('M -150 -232 Q -96 -290 -52 -246',H,15) + st('M -178 -232 Q -232 -280 -272 -238',H,15) +
+    el(-206,-218,22,10,C,'transform="rotate(-20 -206 -218)"') + el(-122,-218,22,10,C,'transform="rotate(20 -122 -218)"') +
+    el(-164,-188,44,52,C) + el(-170,-152,36,24,L) + ci(-182,-156,4,D) + ci(-158,-156,4,D) +
+    eye(-182,-200,9) + eye(-146,-200,9);
+})();
+A.egret = (() => {
+  const W='#fdfcf8', K='#4a4a4a';
+  return st('M 0 -150 L -6 0 M 14 -150 L 22 0 M -18 0 L 2 0 M 12 0 L 32 0',K,6) +
+    pa('M 60 -200 L 100 -170 L 64 -172 Z','#ece8de') + el(15,-186,62,36,W) + st('M 20 -196 Q 50 -190 70 -176','#e3ded2',6) +
+    st('M -32 -196 C -72 -232 -20 -282 -46 -322',W,15) + ci(-48,-332,17,W) +
+    pa('M -62 -336 L -122 -328 L -62 -324 Z','#f2c33a') + eye(-50,-336,6);
+})();
+A.sparrow = (() => {
+  const C='#a8764a', D='#7d5434', B='#ead7b8';
+  return pa('M 50 -6 L 110 -20 L 112 10 L 50 12 Z','#6b4a30') + pa('M -6 -20 Q 14 -102 72 -118 Q 72 -60 40 -10 Z',D) +
+    st('M 10 -40 Q 30 -80 60 -100',B,5,'opacity="0.7"') +
+    `<defs><clipPath id="spc"><ellipse cx="0" cy="0" rx="62" ry="36"/></clipPath></defs>` +
+    el(0,0,62,36,C) + `<g clip-path="url(#spc)">${el(-12,22,44,20,B)}</g>` +
+    ci(-56,-12,28,'#8a5a36') + el(-62,-2,13,9,'#f3ead9') + pa('M -80 -16 L -98 -8 L -80 -2 Z','#4a3a30') + eye(-64,-18,6);
+})();
+A.cat = (() => {
+  const C='#9a9aa0', D='#6e6e76', W='#f4f1ea';
+  return st('M 56 -12 Q 96 0 72 22 Q 0 32 -40 12',C,14) +
+    pa('M -42 0 Q -62 -82 -30 -132 L 30 -132 Q 72 -62 62 0 Z',C) + el(-10,-60,24,50,W) +
+    st('M 30 -100 l 20 6 M 36 -70 l 22 4 M 40 -40 l 20 0',D,7) +
+    el(-28,-4,18,9,W) + el(4,-4,18,9,W) +
+    pa('M -66 -190 L -60 -232 L -36 -200 Z',C) + pa('M -18 -202 L 2 -232 L 6 -190 Z',C) + pa('M -60 -198 L -58 -220 L -44 -204 Z','#f2b8b0') +
+    ci(-30,-170,44,C) + st('M -40 -210 l 2 14 M -28 -212 l 0 14 M -16 -210 l -2 14',D,5) +
+    el(-32,-152,20,13,W) + pa('M -38 -160 L -26 -160 L -32 -153 Z','#e8929a') +
+    st('M -50 -152 l -32 -4 M -50 -148 l -30 6 M -14 -152 l 32 -4 M -14 -148 l 30 6',D,2) +
+    eye(-48,-176,9) + eye(-14,-176,9);
+})();
+A.mouse = (() => {
+  const C='#b8a594', P='#f0b0a8';
+  return st('M 50 -26 Q 110 -42 122 -6',P,4) + el(-10,-6,12,6,P) + el(30,-6,12,6,P) +
+    el(0,-36,56,36,C) + ci(-44,-72,19,C) + ci(-44,-72,11,P) +
+    el(-56,-42,32,24,C) + ci(-88,-42,6,P) + eye(-64,-50,7) + st('M -84 -36 l -22 -4 M -84 -32 l -20 4','#6a5a4e',1.6);
+})();
 
 /* ===== Page composition (viewBox 1600 x 1000) ===== */
 const NAMES = { zebra:'Ngựa Vằn', elephant:'Voi', bird:'Chim Sáo', monkey:'Khỉ', leopard:'Báo', eagle:'Đại Bàng', giraffe:'Hươu Cao Cổ', lion:'Sư Tử', flamingo:'Hồng Hạc', hippo:'Hà Mã', fish:'Cá', croc:'Cá Sấu', meerkat:'Chồn Đất', mole:'Chuột Chũi', worm:'Giun Đất' };
@@ -573,44 +967,259 @@ function pageSVG(p){
   return `<svg class="pg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${p.label || NAMES[p.who]}"><rect width="1600" height="1000" fill="#fdf8ee"/>${p.svg}</svg>`;
 }
 
+/* ===== Extra animal ===== */
+A.seaturtle = (() => {
+  const S='#4f8f7a', L='#7fb7a0', K='#9cc79a', D='#3a6e5c';
+  return pa('M -40 10 Q -90 60 -60 90 Q -30 60 -10 20 Z',K) + pa('M 60 10 Q 110 40 100 70 Q 70 50 50 20 Z',K) +
+    pa('M -40 -20 Q -100 -80 -80 -110 Q -40 -80 -10 -30 Z',K) +
+    el(-128,-4,36,26,K) + eye(-138,-12,9) + st('M -156 4 Q -146 10 -136 4',D,3) +
+    el(0,0,110,62,S) + el(-30,-16,28,22,L) + el(30,-16,28,22,L) + el(0,22,30,20,L) + el(0,-44,26,12,L) +
+    pa('M 100 -10 L 130 0 L 100 10 Z',K);
+})();
+
+Object.assign(NAMES, {
+  tiger:'Hổ', boar:'Heo Rừng', sloth:'Lười', squirrel:'Sóc', parrot:'Vẹt', orangutan:'Đười Ươi', hornbill:'Hồng Hoàng',
+  snake:'Rắn', chameleon:'Tắc Kè Hoa', butterfly:'Bướm', snail:'Ốc Sên', frog:'Ếch', turtle:'Rùa', ant:'Kiến', pangolin:'Tê Tê',
+  dolphin:'Cá Heo', seaturtle:'Rùa Biển', whale:'Cá Voi', jelly:'Sứa', urchin:'Nhím Biển', shrimp:'Tôm', clown:'Cá Hề',
+  seahorse:'Cá Ngựa', ray:'Cá Đuối', octopus:'Bạch Tuộc', crab:'Cua', starfish:'Sao Biển', shark:'Cá Mập', seal:'Hải Cẩu', gull:'Mòng Biển',
+  dog:'Chó', sheep:'Cừu', goat:'Dê', horse:'Ngựa', cow:'Bò', rooster:'Gà Trống', chick:'Gà Con', pig:'Lợn', bee:'Ong',
+  duck:'Vịt', buffalo:'Trâu', egret:'Cò', sparrow:'Chim Sẻ', cat:'Mèo', mouse:'Chuột'
+});
+
+/* ===== Scenery ===== */
+function fern(x,y,rot,s,c='#5f9a46'){ return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">${pa('M 0 0 Q 80 -64 230 -10 Q 90 34 0 0 Z',c)}${st('M 0 0 Q 100 -20 230 -10','#3f7a35',4)}</g>`; }
+function jungleTop(){ let s=''; const cs=['#4f8a3c','#5f9a46','#6aa84f']; for(let i=0;i<13;i++) s+=el(i*135-20,(i%2)*12,110,46,cs[i%3]); return s; }
+function vine(x,len){ let s=st(`M ${x} -10 Q ${x+34} ${len/3} ${x-12} ${len*2/3} T ${x+8} ${len}`,'#5f9a46',6); for(let i=1;i<6;i++){ const y=len*i/6; s+=el(x+(i%2?14:-14),y,16,8,'#76a24a',`transform="rotate(${i%2?30:-30} ${x} ${y})"`); } return s; }
+function jungle(y){ return jungleTop() + vine(560,280) + vine(820,220) + ground(y,{color:'#8a6a3e',dark:'#5e4a2a',grass:'#5f9a46',seed:y}) + fern(-30,y+10,-30,1.2) + fern(1640,y+10,210,1.2,'#6aa84f'); }
+function branchAt(y1,y2,w=34){ return st(`M -30 ${y1} Q 800 ${(y1+y2)/2-20} 1630 ${y2}`,BRANCH,w); }
+function sea(){ return `<rect width="1600" height="1000" fill="url(#sea)"/>`; }
+function sand(y){ return pa(`M -20 ${y} Q 400 ${y-30} 800 ${y} T 1640 ${y} L 1640 1020 L -20 1020 Z`,'#ead7a6') + ci(300,y+50,6,'#d8c08a') + ci(1200,y+40,5,'#d8c08a') + ci(900,y+70,7,'#d8c08a'); }
+function weed(x,y,h,c='#6fa35a'){ return st(`M ${x} ${y} q 30 ${-h/4} 0 ${-h/2} q -30 ${-h/4} 0 ${-h/2}`,c,14); }
+function bubbles(x,y){ return ci(x,y,12,'#e8f6f6','opacity="0.7"') + ci(x+20,y-46,8,'#e8f6f6','opacity="0.7"') + ci(x-6,y-86,6,'#e8f6f6','opacity="0.7"'); }
+function anemone(x,y,s=1){ let t=''; for(let i=0;i<9;i++){ const a=-Math.PI*0.9+i*Math.PI*0.8/8; t+=st(`M ${x} ${y} q ${Math.cos(a)*40*s} ${-30*s} ${Math.cos(a)*90*s} ${Math.sin(a)*110*s}`,'#e98aa8',16*s); } return t + el(x,y,60*s,20*s,'#c86a8a'); }
+function surface(y){ return sea() + `<rect width="1600" height="${y}" fill="url(#sky)"/>` + st(`M -20 ${y} Q 100 ${y-14} 200 ${y} T 400 ${y} T 600 ${y} T 800 ${y} T 1000 ${y} T 1200 ${y} T 1400 ${y} T 1640 ${y}`,'#e8f6f6',8); }
+function oceanFloor(y){ return sea() + sand(y) + weed(160,y+20,320) + weed(210,y+30,220,'#86b86a') + weed(1440,y+20,280) + bubbles(1300,y-200); }
+function rockB(x,y,w,h){ return el(x,y,w,h,'#9a948c') + el(x-w*0.3,y-h*0.4,w*0.4,h*0.3,'#b3ada4'); }
+function grassG(y){ return ground(y,{color:'#a7c46a',dark:'#7f9e4a',grass:'#6f9a3e',seed:y}); }
+function fenceRow(y,x1,x2){ let s=st(`M ${x1} ${y-60} L ${x2} ${y-60} M ${x1} ${y-110} L ${x2} ${y-110}`,'#d9b27c',14); for(let x=x1;x<=x2;x+=110) s+=`<rect x="${x-12}" y="${y-150}" width="24" height="152" rx="4" fill="#c49a62"/>`; return s; }
+function hay(x,y,r){ return pa(`M ${x-r} ${y} Q ${x-r} ${y-r*1.15} ${x} ${y-r*1.1} Q ${x+r} ${y-r*1.15} ${x+r} ${y} Z`,'#e8c35a') + st(`M ${x-r*0.6} ${y-10} q 10 -30 0 -60 M ${x} ${y-14} q 12 -40 0 -80 M ${x+r*0.5} ${y-10} q -10 -30 0 -60`,'#c9a040',5); }
+function barn(x,y,w,h){ return `<rect x="${x}" y="${y-h}" width="${w}" height="${h}" fill="#c0503a"/>` + pa(`M ${x-20} ${y-h+10} L ${x+w/2} ${y-h-w*0.45} L ${x+w+20} ${y-h+10} Z`,'#8f3427') +
+  `<rect x="${x+w*0.32}" y="${y-h*0.55}" width="${w*0.36}" height="${h*0.55}" fill="#f2e3c6"/>` + st(`M ${x+w*0.32} ${y-h*0.55} L ${x+w*0.68} ${y} M ${x+w*0.68} ${y-h*0.55} L ${x+w*0.32} ${y}`,'#c0503a',8); }
+function flowers(y){ let s=''; const r=rng(y); for(let i=0;i<14;i++){ const x=40+i*115+r()*40, h=40+r()*50; s+=st(`M ${x} ${y} L ${x} ${y-h}`,'#6f9a3e',5)+ci(x,y-h,14,['#f2a5a8','#f4c430','#fff6e8'][i%3])+ci(x,y-h,6,'#e88a3a'); } return s; }
+function pondWater(y,op=0.82){ return water(y,{op}); }
+function lily(x,y,r){ return pa(`M ${x} ${y} L ${x+r} ${y-r*0.1} A ${r} ${r*0.32} 0 1 1 ${x+r*0.8} ${y+r*0.2} Z`,'#6fae4a'); }
+
+/* ===== Layout engine (uses measured local bounding boxes) ===== */
+const BB = {};
+function measure(){
+  const ns='http://www.w3.org/2000/svg';
+  const sv=document.createElementNS(ns,'svg'); sv.setAttribute('width','10'); sv.setAttribute('height','10');
+  sv.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden';
+  document.body.appendChild(sv);
+  for(const k of Object.keys(A)){ const u=document.createElementNS(ns,'use'); u.setAttribute('href','#a-'+k); sv.appendChild(u); const b=u.getBBox(); BB[k]={x:b.x,y:b.y,w:b.width,h:b.height}; }
+  sv.remove();
+}
+function lbox(n,fx,fy){ const b=BB[n]; return { x: fx?-(b.x+b.w):b.x, y: fy?-(b.y+b.h):b.y, w:b.w, h:b.h }; }
+function useT(n,tx,ty,s,fx,fy,extra=''){ return `<use href="#a-${n}" transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${fx?-s:s} ${fy?-s:s})" filter="url(#paint)" ${extra}/>`; }
+// place: mode 'b' bottom-centre, 'c' centre, 'o' origin, 't' top-centre
+function place(n,fx,s,ax,ay,mode='b',fy=false){
+  const l=lbox(n,fx,fy);
+  if(mode==='o') return useT(n,ax,ay,s,fx,fy);
+  const tx = ax - s*(l.x+l.w/2);
+  const ty = mode==='b' ? ay - s*(l.y+l.h) : mode==='t' ? ay - s*l.y : ay - s*(l.y+l.h/2);
+  return useT(n,tx,ty,s,fx,fy);
+}
+function fitS(n,w,h){ const b=BB[n]; return Math.min(w/b.w, h/b.h); }
+function peek(n,fx,s,side,frac,along,mode='c',fy=false){
+  const l=lbox(n,fx,fy), W=s*l.w, H=s*l.h; let tx,ty;
+  const vy = () => mode==='b' ? along - s*(l.y+l.h) : mode==='o' ? along : along - s*(l.y+l.h/2);
+  if(side==='right'){ tx=1600-frac*W-s*l.x; ty=vy(); }
+  else if(side==='left'){ tx=frac*W-s*(l.x+l.w); ty=vy(); }
+  else if(side==='top'){ ty=frac*H-s*(l.y+l.h); tx=along-s*(l.x+l.w/2); }
+  else { ty=1000-frac*H-s*l.y; tx=along-s*(l.x+l.w/2); }
+  return useT(n,tx,ty,s,fx,fy);
+}
+const INTROS=['À, là bạn','Ồ, là bạn','A, là bạn','Hóa ra là bạn'];
+const CORNERS={ tl:[70,110,'start'], tr:[1550,110,'end'], bl:[70,800,'start'], br:[1550,800,'end'] };
+function buildPage(sp,i){
+  const [mn,mfx,fw,fh,ax,ay,mmode,mfy] = sp.main;
+  const s = fitS(mn,fw,fh);
+  let pk='';
+  if(sp.peek){ const [pn,pfx,mult,side,frac,along,pmode,pfy]=sp.peek; pk = peek(pn,pfx,s*mult,side,frac,along,pmode||'c',pfy); }
+  if(sp.custom) pk += sp.custom(s);
+  const mainSvg = place(mn,mfx,s,ax,ay,mmode||'b',mfy);
+  const lines = sp.lines || [`${INTROS[i%4]} ${NAMES[mn]}!`, `Phía ${sp.dir} bạn ${NAMES[mn]}`, 'là ai thế nhỉ?'];
+  const c = Array.isArray(sp.text)? sp.text : CORNERS[sp.text||'tl'];
+  const txt = T(lines,c[0],c[1],c[2],{size:sp.size||(lines.length>1?56:60),color:sp.color});
+  const order = sp.peekBehind ? pk + mainSvg : mainSvg + pk;
+  return { who:mn, svg:(sp.scene||'') + (sp.peekFront? mainSvg+pk : order) + (sp.front||'') + txt };
+}
+function buildBook(B){
+  const pages=[{label:'Bìa', svg:B.cover()}];
+  B.pages.forEach((sp,i)=>pages.push(buildPage(sp,i)));
+  const first=B.pages[0];
+  pages.push(buildPage(Object.assign({},first,{lines:['Là tớ đây mà!'],size:76}),0));
+  pages.push({label:'Toàn cảnh', pano:true, svg: B.panoScene() + B.pano.map(([n,x,y,s,f,mode])=>`<g class="pano-a" data-n="${n}" tabindex="0" role="button" aria-label="${NAMES[n]}">${place(n,!!f,s,x,y,mode||'b')}</g>`).join('') + (typeof B.panoFront==='function'?B.panoFront():(B.panoFront||'')) + T(B.panoText,B.panoTextAt[0],B.panoTextAt[1],B.panoTextAt[2]||'start',{size:46,color:B.panoColor})});
+  return pages;
+}
+function coverTitle(sub, color='#c2552d', sc='#6b5a4c'){
+  return `<text x="90" y="250" font-family="'Pacifico', cursive" font-size="118" fill="${color}">Ai ở quanh</text>` +
+    `<text x="150" y="400" font-family="'Pacifico', cursive" font-size="118" fill="${color}">bạn thế?</text>` +
+    T([sub],160,520,'start',{size:56,color:sc}) + T(['15 người bạn đang trốn quanh đây'],160,590,'start',{size:40,color:sc});
+}
+
+/* ===== Book 2: Rừng Nhiệt Đới ===== */
+const BOOK2 = {
+  id:'tap-2', tab:'Tập 2 · Rừng', title:'Rừng Nhiệt Đới',
+  cover:()=> jungle(830) + st('M 1000 830 Q 1020 500 990 120','#7a5233',40) + st('M 995 300 Q 1200 260 1640 280',BRANCH,22) +
+    place('orangutan',false,1.3,1300,282,'b') + place('parrot',true,1.2,1100,300,'o') + place('frog',false,1.1,820,840,'b') + coverTitle('Tập 2 · Rừng Nhiệt Đới'),
+  pages:[
+    { main:['tiger',false,1000,600,700,850], peek:['boar',false,1,'right',0.3,850,'b'], scene:jungle(840), text:'tr', lines:['Phía sau mình là ai thế nhỉ?'] },
+    { main:['boar',false,900,500,640,850], peek:['sloth',false,1,'top',0.42,620], scene:jungle(840), text:[1550,330,'end'], dir:'trên' },
+    { main:['sloth',false,900,520,650,330,'o'], peek:['squirrel',false,1,'right',0.4,316,'b'], scene:jungleTop()+branchAt(340,310,40), text:'br', dir:'trước' },
+    { main:['squirrel',false,700,560,700,700], peek:['parrot',false,1,'top',0.55,1050], scene:branchAt(720,690,44)+vine(640,420)+fern(1640,900,200,1.3), text:'tl', dir:'trên' },
+    { main:['parrot',true,600,520,620,640,'o'], peek:['orangutan',false,1,'right',0.32,660,'b'], scene:jungleTop()+branchAt(650,640,40)+vine(1200,380), text:'tl', dir:'trước' },
+    { main:['orangutan',false,700,560,680,700], peek:['hornbill',false,1,'top',0.36,1150], scene:branchAt(710,680,48)+vine(1000,500), text:[70,830,'start'], dir:'trên' },
+    { main:['hornbill',false,1050,520,720,460,'c'], peek:['snake',false,1,'bottom',0.32,1250,'c',true], scene:jungleTop(), text:'tr', dir:'dưới' },
+    { main:['snake',false,700,680,820,170,'o'], peek:['chameleon',true,1,'left',0.42,640,'b'], scene:jungleTop()+branchAt(160,180,44)+st('M -30 650 L 380 640',BRANCH,26), text:'br', dir:'trước' },
+    { main:['chameleon',true,1000,460,700,670], peek:['butterfly',false,0.9,'right',0.4,330], scene:jungleTop()+branchAt(690,650,40)+vine(1300,300), text:'bl', dir:'trước' },
+    { main:['butterfly',false,800,560,740,470,'c'], peek:['snail',true,1,'bottom',0.42,1180], scene:fern(-30,1010,-40,2)+fern(1640,1010,220,2,'#6aa84f')+vine(1250,300), text:'tl', dir:'dưới' },
+    { main:['snail',true,860,460,700,840], peek:['frog',false,1,'right',0.3,850,'b'], scene:jungle(840), text:'tl', dir:'trước' },
+    { main:['frog',false,700,480,700,720], peek:['turtle',false,1,'right',0.3,740,'b'], scene:jungleTop()+pondWater(720)+lily(640,740,280), text:'tl', dir:'sau' },
+    { main:['turtle',false,1000,460,740,800], peek:['ant',false,1,'bottom',0.5,1150], scene:jungle(800)+st('M -40 960 L 1640 960','#f0e2c8',90), text:'tl', dir:'dưới' },
+    { main:['ant',false,860,380,820,820], scene:ground(240,{color:'#8a6a3e',dark:'#5e4a2a',grass:'#5f9a46',seed:7})+st('M -40 690 Q 800 640 1640 700','#f0e2c8',320),
+      custom:s=>place('pangolin',false,s*1.1,860,246,'b') + [200,330,1300,1430].map((x,j)=>place('ant',false,s*0.35,x,800+(j%2)*20,'b')).join(''),
+      text:[70,330,'start'], color:'#fff6e8', size:52, dir:'trên' },
+    { main:['pangolin',true,1000,460,700,850], peek:['tiger',false,1,'right',0.27,850,'b'], scene:jungle(840), text:'tl', dir:'trước' }
+  ],
+  panoScene:()=> `<rect width="1600" height="640" fill="#eef3df"/>` + jungleTop() +
+    ground(640,{color:'#8a6a3e',dark:'#5e4a2a',grass:'#5f9a46',seed:22}) +
+    st('M 1440 690 Q 1450 840 1300 880 L 200 880 Q 140 860 130 760','#f0e2c8',40) +
+    pa('M 1130 642 Q 1180 780 1600 780 L 1600 642 Z','#9fd0d6') + lily(1200,660,70) +
+    st('M 700 642 Q 720 420 690 140','#7a5233',30) + st('M 694 262 Q 520 250 300 262',BRANCH,12) + st('M 692 160 Q 560 150 380 168',BRANCH,10) +
+    st('M 696 300 Q 820 290 1050 300',BRANCH,12) + st('M 698 430 Q 780 420 900 430',BRANCH,10) + st('M 700 560 Q 740 556 790 560',BRANCH,8) +
+    el(520,140,200,40,'#6aa84f') + el(880,120,220,44,'#5f9a46') + el(700,90,160,36,'#76a24a') + vine(1520,300),
+  pano:[ ['pangolin',120,640,0.42,1], ['tiger',330,640,0.5], ['boar',540,640,0.45], ['sloth',560,262,0.36,0,'o'], ['squirrel',420,252,0.42],
+    ['parrot',450,170,0.34,1,'o'], ['orangutan',880,294,0.38], ['hornbill',900,90,0.36,0,'c'], ['snake',830,430,0.34,0,'o'],
+    ['chameleon',760,556,0.32,1], ['butterfly',960,520,0.3,0,'c'], ['snail',1040,640,0.34,1], ['frog',1210,660,0.4],
+    ['turtle',1450,664,0.38], ['ant',1430,878,0.36] ],
+  panoFront: ()=>[260,420,600,800,1000,1200].map((x,j)=>place('ant',false,0.16,x,872+(j%2)*4,'b')).join(''),
+  panoText:['Cả khu rừng đều là bạn bè','của nhau đấy!'], panoTextAt:[1090,330]
+};
+
+/* ===== Book 3: Đại Dương ===== */
+const BOOK3 = {
+  id:'tap-3', tab:'Tập 3 · Biển', title:'Đại Dương',
+  cover:()=> surface(640) + sand(930) + place('dolphin',false,1.4,1200,560,'c') + place('gull',true,0.9,1250,200,'c') + place('crab',false,1.1,700,950,'b') + place('starfish',false,0.9,1450,960,'b') + coverTitle('Tập 3 · Đại Dương','#2f6f8f','#4f6a78'),
+  pages:[
+    { main:['dolphin',false,1000,460,700,360,'c'], peek:['seaturtle',false,1,'right',0.3,700,'c'], scene:surface(430), text:'tr', lines:['Phía sau mình là ai thế nhỉ?'] },
+    { main:['seaturtle',true,900,480,700,520,'c'], peek:['whale',false,1,'right',0.2,500,'c'], scene:sea()+bubbles(300,900), text:'tl', dir:'trước' },
+    { main:['whale',false,1150,480,650,460,'c'], peek:['jelly',false,1.2,'right',0.4,420,'c'], scene:sea()+bubbles(1200,920), text:'bl', dir:'sau' },
+    { main:['jelly',false,600,640,700,430,'c'], peek:['urchin',false,1,'bottom',0.42,1150], scene:sea()+bubbles(300,600), text:'tr', dir:'dưới' },
+    { main:['urchin',false,680,480,720,840], peek:['shrimp',true,1,'left',0.38,840,'b'], scene:oceanFloor(830), text:'tr', dir:'trước' },
+    { main:['shrimp',false,1000,460,860,850], peek:['clown',true,1.2,'left',0.38,560,'c'], scene:oceanFloor(840), text:'tr', dir:'trước' },
+    { main:['clown',false,800,500,880,480,'c'], peek:['seahorse',true,0.55,'left',0.4,480,'c'], scene:oceanFloor(860)+anemone(900,900,1.6), text:'tr', dir:'trước' },
+    { main:['seahorse',false,500,700,760,520,'c'], peek:['ray',false,1.1,'top',0.3,1050], scene:oceanFloor(880)+weed(1200,900,400), text:'tl', dir:'trên' },
+    { main:['ray',false,1150,480,700,460,'c'], peek:['octopus',false,1,'bottom',0.5,1150], scene:sea()+bubbles(200,900), text:'tl', dir:'dưới' },
+    { main:['octopus',false,700,600,780,870], peek:['crab',false,1,'left',0.34,870,'b'], scene:oceanFloor(860), text:'tr', dir:'trước' },
+    { main:['crab',false,800,500,800,870], peek:['starfish',false,1,'left',0.38,880,'b'], scene:oceanFloor(860), text:'tr', dir:'trước' },
+    { main:['starfish',false,640,460,800,880], peek:['shark',false,1.1,'top',0.3,420], scene:oceanFloor(870)+anemone(1350,900), text:'tr', dir:'trên' },
+    { main:['shark',false,1150,480,700,600,'c'], scene:surface(200),
+      custom:s=>rockB(1300,214,260,60) + place('seal',false,s*1.0,1300,200,'b'), text:'bl', dir:'trên', peekBehind:false },
+    { main:['seal',false,900,540,720,770], peek:['gull',false,1,'top',0.36,1150], scene:surface(760)+rockB(720,800,520,100), text:'tl', dir:'trên' },
+    { main:['gull',true,1000,460,680,400,'c'], peek:['dolphin',false,1,'bottom',0.3,1150,'c'], scene:surface(820), text:'tr', dir:'dưới' }
+  ],
+  panoScene:()=> surface(260) + sand(890) + rockB(150,285,130,32) + weed(90,900,240) + weed(1560,900,300) + anemone(1180,900,0.8) + weed(1060,900,260,'#86b86a') + bubbles(640,700),
+  pano:[ ['gull',300,110,0.45,1,'c'], ['seal',150,268,0.42], ['dolphin',560,250,0.45,0,'c'], ['seaturtle',820,440,0.42,1,'c'], ['whale',1170,420,0.42,0,'c'],
+    ['jelly',1480,440,0.42,0,'c'], ['urchin',1460,935,0.4], ['shrimp',1320,925,0.4], ['clown',1180,820,0.36,0,'c'], ['seahorse',1040,760,0.4,0,'c'],
+    ['ray',880,630,0.4,0,'c'], ['octopus',730,925,0.42], ['crab',520,930,0.42], ['starfish',300,940,0.42], ['shark',420,560,0.42,0,'c'] ],
+  panoText:['Cả đại dương đều là bạn bè','của nhau đấy!'], panoTextAt:[1050,110], panoColor:'#2f4f5f'
+};
+
+/* ===== Book 4: Nông Trại ===== */
+const BOOK4 = {
+  id:'tap-4', tab:'Tập 4 · Nông trại', title:'Nông Trại',
+  cover:()=> grassG(830) + barn(1100,830,380,330) + fenceRow(830,-20,1080) + place('rooster',false,1.1,820,690,'b') + place('pig',true,1.0,500,840,'b') + place('chick',true,1.0,250,840,'b') + coverTitle('Tập 4 · Nông Trại','#b0412c'),
+  pages:[
+    { main:['dog',false,1000,580,700,850], peek:['sheep',false,1,'right',0.3,850,'b'], scene:grassG(840)+fenceRow(840,-20,1640), text:'tr', lines:['Phía sau mình là ai thế nhỉ?'], peekFront:true },
+    { main:['sheep',false,900,460,680,850], peek:['goat',false,1,'top',0.45,1100], scene:grassG(840), text:'tl', dir:'trên' },
+    { main:['goat',false,800,560,700,770], peek:['horse',false,1,'right',0.22,880,'b'], scene:grassG(880)+hay(700,890,330), text:'tl', dir:'sau' },
+    { main:['horse',false,1000,680,760,870], peek:['cow',false,1,'right',0.24,870,'b'], scene:grassG(860), text:'tr', dir:'sau' },
+    { main:['cow',false,1000,600,680,870], peek:['rooster',false,1,'top',0.36,1250], scene:grassG(860)+fenceRow(860,1100,1640), text:'tl', dir:'trên' },
+    { main:['rooster',true,600,500,720,600], peek:['chick',true,1,'bottom',0.42,1150], scene:grassG(900)+fenceRow(900,-20,1640)+`<rect x="690" y="600" width="60" height="420" rx="6" fill="#c49a62"/>`, text:'tl', dir:'dưới' },
+    { main:['chick',true,520,520,650,830], peek:['pig',false,0.35,'right',0.3,840,'b'], scene:grassG(820)+flowers(830), text:'tl', dir:'trước' },
+    { main:['pig',true,900,500,700,850], peek:['bee',true,1.1,'top',0.42,1050], scene:grassG(840)+el(700,870,420,50,'#9c7446','opacity="0.7"'), text:'tl', dir:'trên' },
+    { main:['bee',true,760,480,700,460,'c'], peek:['duck',false,0.6,'right',0.32,880,'b'], scene:grassG(880)+flowers(900)+pa('M 1250 880 Q 1300 860 1640 860 L 1640 1020 L 1200 1020 Z','#9fd0d6'), text:'tl', dir:'trước' },
+    { main:['duck',false,760,480,700,720], peek:['buffalo',false,1,'right',0.24,930,'b'], scene:`<rect width="1600" height="700" fill="#fdf8ee"/>`, front:pondWater(700), text:'tl', dir:'sau', peekBehind:true },
+    { main:['buffalo',false,1100,680,760,920], peek:['egret',false,1,'top',0.62,1150], front:pondWater(660), text:'tl', dir:'trên' },
+    { main:['egret',false,600,700,700,760], peek:['sparrow',false,1,'top',0.36,1150], custom:s=>place('buffalo',false,s*1.25,820,1420,'b'), text:'tl', dir:'trên', peekBehind:true },
+    { main:['sparrow',false,880,480,720,440,'c'], peek:['cat',false,1,'bottom',0.4,1150], scene:cloud(150,200,1)+cloud(1300,180,0.8)+pa('M -20 1020 L -20 930 L 800 880 L 1640 930 L 1640 1020 Z','#8f3427'), text:'tl', dir:'dưới' },
+    { main:['cat',false,500,620,700,760], peek:['mouse',false,1,'bottom',0.45,1200], scene:pa('M -20 1020 L -20 880 L 700 760 L 1640 880 L 1640 1020 Z','#8f3427')+st('M -20 880 L 700 760 L 1640 880','#6f2a1f',16), text:'tr', dir:'dưới', peekFront:true },
+    { main:['mouse',true,700,380,700,870], peek:['dog',false,0.5,'right',0.3,870,'b'],
+      scene:`<rect width="1600" height="1000" fill="#b9573f"/>` + [0,1,2,3,4,5,6,7].map(i=>st(`M ${i*220} 0 L ${i*220} 870`,'#9a4632',6)).join('') + `<rect x="0" y="860" width="1600" height="140" fill="#c9a06e"/>` + pa('M 260 862 Q 260 700 380 700 Q 500 700 500 862 Z','#3a2a22'),
+      text:'tl', color:'#fff6e8', dir:'trước' }
+  ],
+  panoScene:()=> `<rect width="1600" height="640" fill="url(#sky)"/>` + sun(1460,100,50) + cloud(900,60,0.6) + grassG(640) + barn(40,640,280,250) + pa('M 280 642 Q 280 612 300 612 Q 320 612 320 642 Z','#3a2a22') +
+    hay(720,642,90) + fenceRow(642,1000,1340) + pa('M 1350 642 Q 1380 770 1500 770 Q 1600 770 1640 760 L 1640 642 Z','#9fd0d6'),
+  pano:[ ['mouse',300,642,0.32,1], ['cat',200,276,0.34], ['dog',440,640,0.4], ['sheep',590,640,0.4], ['goat',720,546,0.34], ['horse',880,640,0.36],
+    ['cow',1060,640,0.36], ['rooster',1150,494,0.36,1], ['chick',1215,640,0.42,1], ['pig',1300,640,0.34,1], ['bee',1330,470,0.34,1,'c'],
+    ['duck',1410,652,0.38], ['buffalo',1520,730,0.38], ['egret',1530,630,0.32], ['sparrow',700,130,0.4,0,'c'] ],
+  panoFront: pa('M 1450 690 Q 1500 770 1600 770 L 1640 760 L 1640 690 Z','#9fd0d6','opacity="0.75" pointer-events="none"'),
+  panoText:['Cả nông trại đều là bạn bè','của nhau đấy!'], panoTextAt:[960,170]
+};
+
+function extraDefs(){
+  return `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9dbe3"/><stop offset="1" stop-color="#5e9fb5"/></linearGradient>
+  </defs></svg>`;
+}
+
 (function(){
   const stage=document.getElementById('stage');
-  document.body.insertAdjacentHTML('afterbegin', defsSVG());
-  const isPrint = !!window.__PRINT__;
-  if(isPrint) document.body.classList.add('print');
-  PAGES.forEach((p,i)=>{ const d=document.createElement('div'); d.className='page'+(i===0?' on':''); d.innerHTML=pageSVG(p); stage.appendChild(d); });
-  const pages=[...stage.children], N=pages.length;
-  const dots=document.getElementById('dots');
-  pages.forEach((_,i)=>{ const b=document.createElement('button'); b.setAttribute('aria-label','Trang '+(i+1)); b.onclick=()=>go(i); dots.appendChild(b); });
-  let cur=0;
-  const hint=document.getElementById('hint');
-  const HINTS={0:'Bấm “Sau” hoặc vuốt để lật trang. Đoán xem ai đang trốn ở góc tranh nhé!'};
-  function go(i){
-    cur=Math.max(0,Math.min(N-1,i));
-    pages.forEach((p,j)=>p.classList.toggle('on',j===cur));
-    [...dots.children].forEach((b,j)=>b.classList.toggle('on',j===cur));
-    document.getElementById('count').textContent=(cur+1)+' / '+N;
-    document.getElementById('prev').disabled=cur===0;
-    document.getElementById('next').disabled=cur===N-1;
-    hint.textContent = PAGES[cur].pano ? 'Chạm vào từng bạn để xem tên. Con có tìm đủ 15 bạn không?' : (HINTS[cur]||'Ai đang trốn ở góc tranh thế nhỉ?');
-  }
-  document.getElementById('prev').onclick=()=>go(cur-1);
-  document.getElementById('next').onclick=()=>go(cur+1);
-  document.addEventListener('keydown',e=>{ if(e.key==='ArrowRight') go(cur+1); if(e.key==='ArrowLeft') go(cur-1); });
-  let sx=null; stage.addEventListener('pointerdown',e=>{sx=e.clientX}); stage.addEventListener('pointerup',e=>{ if(sx===null)return; const dx=e.clientX-sx; sx=null; if(Math.abs(dx)>50) go(cur+(dx<0?1:-1)); });
-  // panorama name tags
-  const pano = pages[N-1].querySelector('svg');
+  document.body.insertAdjacentHTML('afterbegin', defsSVG() + extraDefs());
+  measure();
+  const BOOKS=[{id:'tap-1',tab:'Tập 1 · Đồng cỏ',title:'Đồng Cỏ Savan',pages:PAGES}];
+  for(const B of [BOOK2,BOOK3,BOOK4]) BOOKS.push({id:B.id,tab:B.tab,title:B.title,pages:buildBook(B)});
+  const printId = window.__PRINT__;
+  if(printId) document.body.classList.add('print');
+  const tabs=document.getElementById('tabs'), dots=document.getElementById('dots'), hint=document.getElementById('hint');
+  let book=BOOKS[0], pages=[], cur=0, pano=null;
+  BOOKS.forEach(B=>{ const b=document.createElement('button'); b.textContent=B.tab; b.dataset.id=B.id; b.onclick=()=>{ location.hash=B.id; }; tabs.appendChild(b); });
   function tag(g){
     const n=g.dataset.n; const old=pano.querySelector('.tag[data-for="'+n+'"]'); if(old){old.remove();return;}
-    const b=g.getBBox(); const x=b.x+b.width/2, y=Math.max(40,b.y-14);
+    const b=g.getBBox(); const x=b.x+b.width/2, y=Math.max(46,b.y-14);
     const t=document.createElementNS('http://www.w3.org/2000/svg','g'); t.setAttribute('class','tag'); t.dataset.for=n; t.setAttribute('pointer-events','none');
     const label=NAMES[n]; const w=label.length*17+34; const xx=Math.min(1600-w/2-8,Math.max(w/2+8,x));
     t.innerHTML=`<rect x="${xx-w/2}" y="${y-40}" width="${w}" height="44" rx="22" fill="#fffaf1" stroke="#c2552d" stroke-width="3"/><text x="${xx}" y="${y-10}" text-anchor="middle" font-family="'Patrick Hand',cursive" font-size="32" fill="#3a2f2a">${label}</text>`;
     pano.appendChild(t);
   }
-  pano.querySelectorAll('.pano-a').forEach(g=>{ g.addEventListener('click',e=>{e.stopPropagation();tag(g)}); g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();tag(g)} }); g.addEventListener('pointerdown',e=>e.stopPropagation()); });
-  if(isPrint){ pano.querySelectorAll('.pano-a').forEach(tag); }
-  go(0);
+  function load(B){
+    book=B; stage.innerHTML=''; dots.innerHTML='';
+    B.pages.forEach((p,i)=>{ const d=document.createElement('div'); d.className='page'+(i===0?' on':''); d.innerHTML=pageSVG(p); stage.appendChild(d); });
+    pages=[...stage.children];
+    pages.forEach((_,i)=>{ const b=document.createElement('button'); b.setAttribute('aria-label','Trang '+(i+1)); b.onclick=()=>go(i); dots.appendChild(b); });
+    [...tabs.children].forEach(b=>b.setAttribute('aria-pressed', b.dataset.id===B.id ? 'true':'false'));
+    document.getElementById('sub').textContent = 'Tập '+(BOOKS.indexOf(B)+1)+' · '+B.title+' · cho bé 0–3 tuổi';
+    pano = pages[pages.length-1].querySelector('svg');
+    pano.querySelectorAll('.pano-a').forEach(g=>{ g.addEventListener('click',e=>{e.stopPropagation();tag(g)}); g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();tag(g)} }); g.addEventListener('pointerdown',e=>e.stopPropagation()); });
+    go(0);
+  }
+  function go(i){
+    const N=pages.length; cur=Math.max(0,Math.min(N-1,i));
+    pages.forEach((p,j)=>p.classList.toggle('on',j===cur));
+    [...dots.children].forEach((b,j)=>b.classList.toggle('on',j===cur));
+    document.getElementById('count').textContent=(cur+1)+' / '+N;
+    document.getElementById('prev').disabled=cur===0;
+    document.getElementById('next').disabled=cur===N-1;
+    hint.textContent = book.pages[cur].pano ? 'Chạm vào từng bạn để xem tên. Con có tìm đủ 15 bạn không?' : cur===0 ? 'Bấm “Sau” hoặc vuốt để lật trang. Đoán xem ai đang trốn ở góc tranh nhé!' : 'Ai đang trốn ở góc tranh thế nhỉ?';
+  }
+  document.getElementById('prev').onclick=()=>go(cur-1);
+  document.getElementById('next').onclick=()=>go(cur+1);
+  document.addEventListener('keydown',e=>{ if(e.key==='ArrowRight') go(cur+1); if(e.key==='ArrowLeft') go(cur-1); });
+  let sx=null; stage.addEventListener('pointerdown',e=>{sx=e.clientX}); stage.addEventListener('pointerup',e=>{ if(sx===null)return; const dx=e.clientX-sx; sx=null; if(Math.abs(dx)>50) go(cur+(dx<0?1:-1)); });
+  function fromHash(){ const h=location.hash.slice(1); load(BOOKS.find(B=>B.id===h)||BOOKS[0]); }
+  window.addEventListener('hashchange',fromHash);
+  if(printId){ load(BOOKS.find(B=>B.id===printId)); pano.querySelectorAll('.pano-a').forEach(tag); } else fromHash();
 })();
 </script>
 
