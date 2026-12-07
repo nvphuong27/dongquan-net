@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rubik 3x3 · Bài 3 — Phương pháp CFOP</title>
+<meta name="description" content="Phương pháp CFOP giải Rubik 3x3 nhanh: Cross, F2L, OLL, PLL và kế hoạch luyện tập, 8 trang A4.">
+<link rel="stylesheet" href="/assets/css/style.css">
+<style>
+.lesson{ max-width: 900px; margin: 0 auto; padding: 36px 24px 80px; }
+.lesson .back-link{ font-family: var(--font-mono); font-size: .85rem; color: var(--accent-dark); }
+.lesson .lead{ font-size: 1.06rem; color: var(--ink-soft); }
+.rubik-block h2{ padding-top: 8px; border-top: 2px dashed var(--paper-line); }
+@media (max-width: 600px){ .lesson{ padding: 24px 16px 60px; } }
+.rubik-block { margin: 28px 0 36px; }
+.rubik-block h2 { margin-bottom: 6px; }
+.rubik-block > p { margin-top: 0; }
+.rubik-frame { display: block; width: 100%; border: 0; border-radius: 14px; background: #fff;
+  box-shadow: 0 2px 0 rgba(0,0,0,.06), 0 8px 28px rgba(0,0,0,.10); }
+.rubik-frame.a4 { max-width: 794px; aspect-ratio: 794 / 1123; margin: 0 auto; }
+.rubik-frame.video { aspect-ratio: 16 / 9; background: #fff; }
+.rubik-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.rubik-actions a { font-weight: 600; }
+.a4-wrap { position: relative; max-width: 794px; margin: 0 auto; }
+.a4-zoom { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; margin: 0;
+  background: transparent; cursor: zoom-in; border-radius: 14px; }
+.a4-zoom .a4-hint { position: absolute; right: 14px; bottom: 14px; padding: 8px 14px; border-radius: 999px;
+  background: rgba(28, 27, 77, .86); color: #fff; font: 600 .9rem var(--font-body); box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.a4-zoom:hover, .a4-zoom:focus-visible { box-shadow: 0 0 0 3px var(--planet); }
+.a4-zoom:hover .a4-hint, .a4-zoom:focus-visible .a4-hint { background: var(--planet); color: #1C1B4D; }
+.a4-viewer { position: fixed; inset: 0; z-index: 200; background: #12113A; display: flex; justify-content: center; }
+.a4-viewer .a4-big { width: min(100%, 1100px); height: 100%; border: 0; background: #fff; }
+.a4-viewer .a4-close { position: absolute; top: 14px; right: 14px; z-index: 1; width: 48px; height: 48px; border: 0;
+  border-radius: 50%; background: rgba(28, 27, 77, .9); color: #fff; font-size: 1.3rem; cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.a4-viewer .a4-close:hover { background: var(--planet); color: #1C1B4D; }
+html.a4-open, html.a4-open body { overflow: hidden; }
+.cfop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; margin-top: 20px; }
+.cfop-grid figure { margin: 0; }
+.cfop-grid figcaption { margin-top: 8px; font-weight: 600; color: var(--ink); }
+.cfop-grid figcaption span { color: var(--ink-faint); font-weight: 400; }
+.cfop-grid .a4-hint { font-size: .8rem; padding: 6px 11px; right: 10px; bottom: 10px; }
+@media (max-width: 600px) { .cfop-grid { grid-template-columns: minmax(0, 1fr); } }
+.a4-nav { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 1; display: flex; align-items: center; gap: 10px;
+  padding: 6px; border-radius: 999px; background: rgba(28, 27, 77, .9); box-shadow: 0 6px 18px rgba(0,0,0,.35); color: #fff; }
+.a4-nav button { width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.a4-nav button:hover:not(:disabled) { background: var(--planet); color: #1C1B4D; }
+.a4-nav button:disabled { opacity: .35; cursor: default; }
+.a4-count { min-width: 3.5em; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="spiral-strip">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+  </div>
+  <div class="header-inner">
+    <a class="brand" href="/"><span class="brand-icon" aria-hidden="true">🏠</span>ĐÔNG QUÂN'S CORNER</a>
+    <nav class="main-nav">
+      <a href="/">Home</a>
+      <a href="/timetable/">Timetable</a>
+      <a href="/english/">English</a>
+      <a href="/scratch/">Scratch</a>
+      <a href="/stories/">Bach&#39;s stories</a>
+      <a href="/rubik/" class="active">Rubik</a>
+    </nav>
+  </div>
+</header>
+
+<main class="sheet">
+<div class="lesson">
+  <p class="back-link"><a href="/rubik/">← Quay lại Góc Rubik</a></p>
+  <p class="eyebrow">Rubik 3x3 · Bài 3</p>
+  <h1>Phương pháp CFOP 🚀</h1>
+  <p class="lead">CFOP là cách giải nhanh mà các bạn thi đấu speedcubing dùng: <strong>Cross</strong> (dấu cộng) → <strong>F2L</strong> (hai tầng đầu cùng lúc) → <strong>OLL</strong> (lật mặt vàng) → <strong>PLL</strong> (hoán vị tầng cuối). Học xong <a href="/rubik/rubik-3x3-bai-2-cac-buoc-giai.html">Bài 2 — Các bước giải cơ bản</a> rồi hãy sang bài này.</p>
+  <p>8 trang A4 bên dưới đi từ tổng quan đến kế hoạch luyện tập. Bấm vào trang nào để phóng to toàn màn hình, rồi dùng nút ‹ › (hoặc phím mũi tên) để lật sang trang khác.</p>
+
+  <div class="cfop-grid">
+    <figure>
+      <div class="a4-wrap">
+        <iframe class="rubik-frame a4" src="/rubik/3x3/cfop-1.html" title="Trang 1/8 — CFOP: giải Rubik nhanh" loading="lazy" tabindex="-1"></iframe>
+        <button type="button" class="a4-zoom" data-group="cfop" data-src="/rubik/3x3/cfop-1.html" data-title="Trang 1/8 — CFOP: giải Rubik nhanh" aria-label="Phóng to toàn màn hình: Trang 1/8 — CFOP: giải Rubik nhanh"><span class="a4-hint">⤢ Phóng to</span></button>
+      </div>
+      <figcaption>1. Tổng quan <span>· CFOP: giải Rubik nhanh</span></figcaption>
+    </figure>
+    <figure>
+      <div class="a4-wrap">
+        <iframe class="rubik-frame a4" src="/rubik/3x3/cfop-2.html" title="Trang 2/8 — Cross và nền tảng F2L" loading="lazy" tabindex="-1"></iframe>
+        <button type="button" class="a4-zoom" data-group="cfop" data-src="/rubik/3x3/cfop-2.html" data-title="Trang 2/8 — Cross và nền tảng F2L" aria-label="Phóng to toàn màn hình: Trang 2/8 — Cross và nền tảng F2L"><span class="a4-hint">⤢ Phóng to</span></button>
+      </div>
+      <figcaption>2. Cross và F2L <span>· Cross và nền tảng F2L</span></figcaption>
+    </figure>
+    <figure>
+      <div class="a4-wrap">
+        <iframe class="rubik-frame a4" src="/rubik/3x3/cfop-3.html" title="Trang 3/8 — F2L · 41 trường hợp (phần 1)" loading="lazy" tabindex="-1"></iframe>
+        <button type="button" class="a4-zoom" data-group="cfop" data-src="/rubik/3x3/cfop-3.html" data-title="Trang 3/8 — F2L · 41 trường hợp (phần 1)" aria-label="Phóng to toàn màn hình: Trang 3/8 — F2L · 41 trường hợp (phần 1)"><span class="a4-hint">⤢ Phóng to</span></button>
+      </div>
+      <figcaption>3. F2L phần 1 <span>· F2L · 41 trường hợp (phần 1)</span></figcaption>
+    </figure>
+    <figure>
+      <div class="a4-wrap">
+        <iframe class="rubik-frame a4" src="/rubik/3x3/cfop-4.html" title="Trang 4/8 — F2L · 41 trường hợp (phần 2)" loading="lazy" tabindex="-1"></iframe>
+        <button type="button" class="a4-zoom" data-group="cfop" data-src="/rubik/3x3/cfop-4.html" data-title="Trang 4/8 — F2L · 41 trường hợp (phần 2)" aria-label="Phóng to toàn màn hình: Trang 4/8 — F2L · 41 trường hợp (phần 2)"><span class="a4-hint">⤢ Phóng to</span></button>
+      </div>
+      <figcaption>4. F2L phần 2 <span>· F2L · 41 trường hợp (phần 2)</span></figcaption>
+    </figure>
+    <figure>
+      <div class="a4-wrap">
+        <iframe class="rubik-frame a4" src="/rubik/3x3/cfop-5.html" title="Trang 5/8 — OLL 2-look · 10 công thức" loading="lazy" tabindex="-1"></iframe>
+        <button type="button" class="a4-zoom" data-group="cfop" data-src="/rubik/3x3/cfop-5.html" data-title="Trang 5/8 — OLL 2-look · 10 công thức" aria-label="Phóng to toàn màn hình: Trang 5/8 — OLL 2-look · 10 công thức"><span class="a4-hint">⤢ Phóng to</span></button>
+      </div>
+      <figcaption>5. OLL 2-look <span>· OLL 2-look · 10 công thức</span></figcaption>
+    </figure>
+    <figure>
+      <div class="a4-wrap">
+        <iframe class="rubik-frame a4" src="/rubik/3x3/cfop-6.html" title="Trang 6/8 — PLL 2-look · 6 công thức" loading="lazy" tabindex="-1"></iframe>
+        <button type="button" class="a4-zoom" data-group="cfop" data-src="/rubik/3x3/cfop-6.html" data-title="Trang 6/8 — PLL 2-look · 6 công thức" aria-label="Phóng to toàn màn hình: Trang 6/8 — PLL 2-look · 6 công thức"><span class="a4-hint">⤢ Phóng to</span></button>
+      </div>
+      <figcaption>6. PLL 2-look <span>· PLL 2-look · 6 công thức</span></figcaption>
+    </figure>
+    <figure>
+      <div class="a4-wrap">
+        <iframe class="rubik-frame a4" src="/rubik/3x3/cfop-7.html" title="Trang 7/8 — PLL đầy đủ · 21 công thức" loading="lazy" tabindex="-1"></iframe>
+        <button type="button" class="a4-zoom" data-group="cfop" data-src="/rubik/3x3/cfop-7.html" data-title="Trang 7/8 — PLL đầy đủ · 21 công thức" aria-label="Phóng to toàn màn hình: Trang 7/8 — PLL đầy đủ · 21 công thức"><span class="a4-hint">⤢ Phóng to</span></button>
+      </div>
+      <figcaption>7. PLL đầy đủ <span>· PLL đầy đủ · 21 công thức</span></figcaption>
+    </figure>
+    <figure>
+      <div class="a4-wrap">
+        <iframe class="rubik-frame a4" src="/rubik/3x3/cfop-8.html" title="Trang 8/8 — Kế hoạch luyện tập" loading="lazy" tabindex="-1"></iframe>
+        <button type="button" class="a4-zoom" data-group="cfop" data-src="/rubik/3x3/cfop-8.html" data-title="Trang 8/8 — Kế hoạch luyện tập" aria-label="Phóng to toàn màn hình: Trang 8/8 — Kế hoạch luyện tập"><span class="a4-hint">⤢ Phóng to</span></button>
+      </div>
+      <figcaption>8. Luyện tập <span>· Kế hoạch luyện tập</span></figcaption>
+    </figure>
+  </div>
+
+</div>
+</main>
+
+<footer class="site-footer">
+  <a class="footer-email" href="mailto:coffee@dongquan.net">☕ coffee@dongquan.net</a>
+</footer>
+<script src="/rubik/3x3/a4-viewer.js"></script>
+</body>
+</html>
