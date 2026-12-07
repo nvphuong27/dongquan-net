@@ -1,0 +1,16 @@
+:root { --sans: 'Be Vietnam Pro', system-ui, sans-serif; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; cursor: pointer; }
+.layer { position: absolute; inset: 0; }
+#big { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; border: 0;
+  background: rgba(17,17,20,.82); color: #fff; font-size: 34px; padding-left: 8px; cursor: pointer; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+#ui { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+  background: linear-gradient(transparent, rgba(17,17,20,.72)); color: #fff; font: 600 13px var(--sans); opacity: 0; transition: opacity .2s; }
+body:hover #ui, #ui.paused, #ui:focus-within { opacity: 1; }
+#play { width: 36px; height: 36px; border: 0; border-radius: 8px; background: rgba(255,255,255,.18); color: #fff; font-size: 15px; cursor: pointer; flex: none; }
+.track { position: relative; flex: 1; display: flex; align-items: center; }
+#bar { width: 100%; accent-color: #DC2626; margin: 0; }
+#ticks i { position: absolute; top: 50%; width: 2px; height: 10px; margin-top: -5px; background: rgba(255,255,255,.7); pointer-events: none; }
+#time { font-variant-numeric: tabular-nums; flex: none; }
+#chap { flex: none; max-width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .9; }
+@media (max-width: 480px) { #chap { display: none; } }

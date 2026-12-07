@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video ký hiệu xoay Rubik 3x3 — nâng cao</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="player.css">
+<style>
+/* base.css của video gốc */
+#stage { --ground:#FFFFFF; --main:#DC2626; --second:#111114; --accent:#2563EB; color:var(--second); font-family:var(--sans, system-ui, sans-serif) }
+.ground { position:absolute; inset:0; background:var(--ground) }
+.words { position:absolute; margin:0; display:flex; flex-direction:column; gap:24px } .words > * { margin:0 }
+.line { font-family:var(--display, var(--sans, system-ui, sans-serif)); font-size:96px; line-height:1.08; font-weight:800 } .sub { font-size:40px }
+#stage { --soft:color-mix(in srgb, var(--second) 6%, var(--ground)); --rule:color-mix(in srgb, var(--second) 18%, var(--ground)); --muted:color-mix(in srgb, var(--second) 68%, var(--ground)) }
+.art { position:absolute; inset:0; width:100%; height:100%; overflow:visible }
+.paper { position:absolute; inset:0; background-image:linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size:48px 48px; opacity:.35 }
+.eyebrow { font-size:30px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--main) }
+.muted { color:var(--muted) }
+.key { flex:none; min-width:120px; height:76px; padding:0 18px; box-sizing:border-box; border-radius:14px; background:var(--second); color:var(--ground); display:flex; align-items:center; justify-content:center; font-size:46px; font-weight:800 }
+.row { display:flex; align-items:center; gap:28px; font-size:38px; line-height:1.3 }
+.big { font-size:220px; font-weight:800; line-height:1 }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<button id="big" type="button" aria-label="Phát video">▶</button>
+<div id="ui" class="paused">
+  <button id="play" type="button" aria-label="Phát">▶</button>
+  <div class="track"><input id="bar" type="range" min="0" value="0" aria-label="Tua video"><span id="ticks"></span></div>
+  <span id="chap"></span>
+  <span id="time"></span>
+</div>
+<script src="player.js"></script>
+<!-- shared.js + các cảnh: mã gốc của video trên Claude, giữ nguyên -->
+<script>
+// The Rubik's cube engine: a real 3x3 state; any set of layers turns in 3D, drawn in the poster's isometric view.
+window.W = {
+  COL: { U: '#FFFFFF', F: '#16A34A', R: '#DC2626', L: '#F97316', B: '#2563EB', D: '#FACC15' },
+  PL: '#1E1E24',
+  // axis, layers that turn, quarter turns for the plain move (positive = right-hand rule)
+  MOVES: { R: [0, [1], -1], L: [0, [-1], 1], U: [1, [1], -1], D: [1, [-1], 1], F: [2, [1], -1], B: [2, [-1], 1],
+    M: [0, [0], 1], E: [1, [0], 1], S: [2, [0], -1],
+    r: [0, [0, 1], -1], l: [0, [-1, 0], 1], u: [1, [0, 1], -1], d: [1, [-1, 0], 1], f: [2, [0, 1], -1], b: [2, [-1, 0], 1],
+    x: [0, [-1, 0, 1], -1], y: [1, [-1, 0, 1], -1], z: [2, [-1, 0, 1], -1] },
+  mv(name) {
+    const m = W.MOVES[name[0]]; let q = m[2];
+    if (name.indexOf("'") > 0 || name.indexOf('′') > 0) q = -q;
+    if (name.indexOf('2') > 0) q *= 2;
+    return { axis: m[0], layers: m[1], q: q };
+  },
+  rot(v, axis, deg) {
+    const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), x = v[0], y = v[1], z = v[2];
+    if (axis === 0) return [x, y * c - z * s, y * s + z * c];
+    if (axis === 1) return [x * c + z * s, y, -x * s + z * c];
+    return [x * c - y * s, x * s + y * c, z];
+  },
+  solved() {
+    const list = [];
+    for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
+      const f = [];
+      if (x === 1) f.push({ n: [1, 0, 0], c: W.COL.R }); if (x === -1) f.push({ n: [-1, 0, 0], c: W.COL.L });
+      if (y === 1) f.push({ n: [0, 1, 0], c: W.COL.U }); if (y === -1) f.push({ n: [0, -1, 0], c: W.COL.D });
+      if (z === 1) f.push({ n: [0, 0, 1], c: W.COL.F }); if (z === -1) f.push({ n: [0, 0, -1], c: W.COL.B });
+      list.push({ p: [x, y, z], f: f });
+    }
+    return list;
+  },
+  apply(state, m) {
+    const r = (v) => W.rot(v, m.axis, m.q * 90).map(Math.round);
+    return state.map((cb) => m.layers.indexOf(Math.round(cb.p[m.axis])) >= 0 ? { p: r(cb.p), f: cb.f.map((fc) => ({ n: r(fc.n), c: fc.c })) } : cb);
+  },
+  play(seq, slots, t, ease) {
+    let s = W.solved(), turn = null;
+    seq.forEach((name, i) => {
+      const m = W.mv(name), a = slots[i][0], b = slots[i][1];
+      if (t >= b) s = W.apply(s, m);
+      else if (t > a && !turn) turn = { axis: m.axis, layers: m.layers, ang: m.q * 90 * ease((t - a) / (b - a)) };
+    });
+    return { state: s, turn: turn };
+  },
+  glob(v, o) {
+    let p = v;
+    if (o.yaw) p = W.rot(p, 1, o.yaw);
+    if (o.pitch) p = W.rot(p, 0, o.pitch);
+    return p;
+  },
+  proj(v, o) { return [o.cx + o.size * 0.8660254 * (v[0] - v[2]), o.cy + o.size * (0.5 * (v[0] + v[2]) - v[1])]; },
+  at(v, o) { return W.proj(W.glob(v, o), o); },
+  cube(cls) {
+    let polys = '';
+    for (let i = 0; i < 170; i++) polys += '<polygon style="stroke-linejoin:round"/>';
+    return {
+      markup: '<g class="' + cls + '"><g class="' + cls + '-body">' + polys + '</g><g class="' + cls + '-arrow">' +
+        '<path style="fill:none;stroke:var(--ground);stroke-width:22;stroke-linecap:round;stroke-linejoin:round"/><polygon style="fill:var(--ground);stroke:var(--ground);stroke-width:10;stroke-linejoin:round"/>' +
+        '<path style="fill:none;stroke:var(--second);stroke-width:11;stroke-linecap:round;stroke-linejoin:round"/><polygon style="fill:var(--second)"/></g></g>',
+      bind(g) {
+        this.polys = Array.from(g.querySelector('.' + cls + '-body').children);
+        this.arr = Array.from(g.querySelector('.' + cls + '-arrow').children);
+      },
+      render(state, o) {
+        const V = [1, 1, 1], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        const turn = o.turn, dirs = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+        let sgn = 1;
+        if (turn) { const ax = [0, 0, 0]; ax[turn.axis] = 1; sgn = dot(W.glob(ax, o), V) >= 0 ? 1 : -1; }
+        const items = [];
+        for (const cb of state) {
+          const moving = turn && turn.layers.indexOf(Math.round(cb.p[turn.axis])) >= 0;
+          const tf = (v) => W.glob(moving ? W.rot(v, turn.axis, turn.ang) : v, o);
+          const faces = [];
+          for (const d of dirs) {
+            if (dot(tf(d), V) < 1e-4) continue;
+            const k = d[0] ? 0 : d[1] ? 1 : 2, u = [0, 0, 0], w = [0, 0, 0];
+            u[(k + 1) % 3] = 0.5; w[(k + 2) % 3] = 0.5;
+            const c = [cb.p[0] + d[0] * 0.5, cb.p[1] + d[1] * 0.5, cb.p[2] + d[2] * 0.5];
+            const pts = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map((s) => W.proj(tf([c[0] + s[0] * u[0] + s[1] * w[0], c[1] + s[0] * u[1] + s[1] * w[1], c[2] + s[0] * u[2] + s[1] * w[2]]), o));
+            const st = cb.f.find((fc) => fc.n[0] === d[0] && fc.n[1] === d[1] && fc.n[2] === d[2]);
+            faces.push({ pts: pts, col: st ? st.c : null });
+          }
+          // Slabs along the turning axis never overlap out of order, so paint them back to front first.
+          const grp = turn ? Math.round(cb.p[turn.axis]) * sgn : 0;
+          items.push({ depth: dot(tf(cb.p), V), grp: grp, faces: faces });
+        }
+        items.sort((a, b) => (a.grp - b.grp) || (a.depth - b.depth));
+        let i = 0;
+        const sw = (o.size * 0.08).toFixed(1), put = (pts, fill, width) => {
+          const el = this.polys[i++];
+          el.setAttribute('points', pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '));
+          el.style.fill = fill; el.style.stroke = fill; el.style.strokeWidth = width; el.style.display = '';
+        };
+        for (const it of items) for (const fc of it.faces) {
+          if (i >= this.polys.length - 1) break;
+          put(fc.pts, W.PL, '2');
+          if (fc.col) {
+            const m = [0, 1].map((j) => (fc.pts[0][j] + fc.pts[1][j] + fc.pts[2][j] + fc.pts[3][j]) / 4);
+            put(fc.pts.map((p) => [m[0] + (p[0] - m[0]) * 0.74, m[1] + (p[1] - m[1]) * 0.74]), fc.col, sw);
+          }
+        }
+        for (; i < this.polys.length; i++) this.polys[i].style.display = 'none';
+        const a = o.arrow;
+        if (!a || !(a.alpha > 0)) { this.arr.forEach((e) => { e.style.opacity = 0; }); return; }
+        const E = [[[0, 1, 0], [0, 0, 1]], [[0, 0, 1], [1, 0, 0]], [[1, 0, 0], [0, 1, 0]]][a.axis];
+        const R = 2.35, span = 58, pts = [];
+        for (let k = 0; k <= 18; k++) {
+          const ph = (45 + a.dir * (-span + 2 * span * k / 18)) * Math.PI / 180, c = Math.cos(ph) * R, s = Math.sin(ph) * R, p = [0, 0, 0];
+          p[a.axis] = a.layer;
+          for (let j = 0; j < 3; j++) p[j] += c * E[0][j] + s * E[1][j];
+          pts.push(W.at(p, o));
+        }
+        const end = pts[18], pre = pts[16], dx = end[0] - pre[0], dy = end[1] - pre[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, h = o.size * 0.36;
+        const tip = [end[0] + ux * h * 0.7, end[1] + uy * h * 0.7], b1 = [end[0] - ux * h * 0.3 - uy * h * 0.6, end[1] - uy * h * 0.3 + ux * h * 0.6], b2 = [end[0] - ux * h * 0.3 + uy * h * 0.6, end[1] - uy * h * 0.3 - ux * h * 0.6];
+        const d = 'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
+        const head = [tip, b1, b2].map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+        this.arr[0].setAttribute('d', d); this.arr[2].setAttribute('d', d);
+        this.arr[1].setAttribute('points', head); this.arr[3].setAttribute('points', head);
+        this.arr.forEach((e) => { e.style.opacity = a.alpha; });
+      },
+    };
+  },
+  // A lesson board: the cube on the left does each move then its prime; the right panel names it.
+  // items: [move, name line, line for the move, line for the prime, hint]; sl: [a1, b1, a2, b2] within each item's 'per' seconds.
+  lesson(kit, id, items, per, sl, note) {
+    const c = W.cube(id + '-cube');
+    const panels = items.map((p) => '<div class="words ' + id + '-panel" style="left:1060px;top:140px;width:800px;gap:16px"><div class="big">' + p[0] + '<span class="' + id + '-prime">′</span></div>' +
+      '<p class="sub" style="font-weight:700;font-size:46px">' + p[1] + '</p><p class="sub ' + id + '-a">' + p[2] + '</p><p class="sub ' + id + '-b">' + p[3] + '</p><p class="sub muted" style="font-size:32px">' + p[4] + '</p></div>').join('');
+    const keys = items.map((p) => '<span class="key ' + id + '-key" style="min-width:96px;height:72px;font-size:40px">' + p[0] + '</span>').join('');
+    kit.stage.append(kit.h('<div class="ground"><div class="paper"></div><svg class="art" viewBox="0 0 1920 1080">' + c.markup + '</svg>' + panels +
+      '<div style="position:absolute;left:1060px;top:880px;display:flex;gap:16px">' + keys + '</div>' +
+      '<p class="muted" style="position:absolute;left:140px;top:960px;margin:0;font-size:30px">' + note + '</p></div>'));
+    const all = (s) => Array.from(kit.stage.querySelectorAll(s));
+    c.bind(kit.stage.querySelector('.' + id + '-cube'));
+    const P = all('.' + id + '-panel'), PR = all('.' + id + '-prime'), LA = all('.' + id + '-a'), LB = all('.' + id + '-b'), K = all('.' + id + '-key');
+    const seq = [], slots = [];
+    items.forEach((p, i) => { const a = i * per; seq.push(p[0], p[0] + "'"); slots.push([a + sl[0], a + sl[1]], [a + sl[2], a + sl[3]]); });
+    const mid = (sl[1] + sl[2]) / 2;
+    return {
+      render(t) {
+        const r = W.play(seq, slots, t, kit.eio);
+        const k = Math.max(0, Math.min(items.length - 1, Math.floor(t / per))), lt = t - k * per, half = lt > mid ? 1 : 0;
+        const m = W.mv(seq[k * 2 + half]);
+        const alpha = half ? kit.clamp01(kit.seg(lt, mid - 0.05, mid + 0.12)) : kit.clamp01(kit.seg(lt, 0, 0.15)) * (1 - kit.seg(lt, sl[1] + 0.1, mid - 0.05));
+        c.render(r.state, { cx: 620, cy: 510, size: 96, turn: r.turn, arrow: { axis: m.axis, layer: m.layers.reduce((x, y) => x + y, 0) / m.layers.length, dir: Math.sign(m.q), alpha: alpha } });
+        const pb = kit.eo(kit.seg(lt, mid - 0.05, mid + 0.12));
+        P.forEach((el, i) => {
+          const on = i === k ? kit.eo(kit.seg(lt, -0.05, 0.15)) : 0;
+          el.style.opacity = on;
+          el.style.transform = 'translateY(' + kit.lerp(16, 0, on).toFixed(1) + 'px)';
+          PR[i].style.opacity = i === k ? pb : 0;
+          LA[i].style.opacity = kit.lerp(1, 0.35, pb);
+          LB[i].style.opacity = kit.lerp(0.35, 1, pb);
+        });
+        K.forEach((el, i) => { el.style.opacity = i === k ? 1 : i < k ? 0.45 : 0.15; });
+      },
+    };
+  },
+};
+
+</script>
+<script>
+{
+const { seg, eo, eio, lerp } = kit;
+kit.scene('mo-dau', {
+  init(kit) {
+    this.c = W.cube('mo-dau-cube');
+    kit.stage.append(kit.h('<div class="ground"><div class="paper"></div>' +
+      '<div style="position:absolute;left:1020px;top:880px;width:560px;height:90px;border-radius:50%;background:radial-gradient(closest-side, color-mix(in srgb, var(--second) 16%, transparent), transparent)"></div>' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + this.c.markup + '</svg>' +
+      '<div class="words mo-dau-words" style="left:140px;top:330px;width:780px"><p class="eyebrow">Rubik 3x3 · Bài 1 · Phần 2</p><h1 class="line" style="font-size:116px">Ký hiệu nâng cao</h1><p class="sub muted">Tầng giữa, hai tầng và xoay cả khối</p></div></div>'));
+    this.c.bind(kit.stage.querySelector('.mo-dau-cube'));
+    this.words = Array.from(kit.stage.querySelector('.mo-dau-words').children);
+  },
+  render(t) {
+    const r = W.play(['M', "M'"], [[0.7, 1.35], [1.65, 2.3]], t, eio);
+    const s = eio(seg(t, -0.4, 1.6));
+    this.c.render(r.state, { cx: 1300, cy: 540, size: lerp(98, 103, eo(seg(t, 0, 2.5))), yaw: lerp(-30, 0, s), turn: r.turn });
+    this.words.forEach((el, i) => {
+      const p = eo(seg(t, -0.5 + i * 0.25, 0.1 + i * 0.25));
+      el.style.opacity = p;
+      el.style.transform = 'translateY(' + lerp(30, 0, p).toFixed(1) + 'px)';
+    });
+  },
+});
+}
+</script>
+<script>
+{
+kit.scene('tang-giua', {
+  init(kit) {
+    this.L = W.lesson(kit, 'tang-giua', [
+      ['M', 'Middle · Tầng giữa đứng', 'M: cột giữa đi xuống', 'M′: cột giữa đi lên', 'Xoay theo chiều của L'],
+      ['E', 'Equator · Tầng giữa ngang', 'E: hàng giữa sang phải', 'E′: hàng giữa sang trái', 'Xoay theo chiều của D'],
+      ['S', 'Standing · Lớp giữa trước–sau', 'S: xoay thuận kim đồng hồ', 'S′: xoay ngược kim đồng hồ', 'Xoay theo chiều của F'],
+    ], 3, [0.35, 1.05, 1.7, 2.4], 'Mũi tên và mô tả: nhìn từ phía trước');
+  },
+  render(t) { this.L.render(t); },
+});
+}
+</script>
+<script>
+{
+kit.scene('hai-tang', {
+  init(kit) {
+    this.L = W.lesson(kit, 'hai-tang', [
+      ['r', 'Right wide · viết khác: Rw', 'r: cột phải và cột giữa đi lên', 'r′: cả hai đi xuống', 'Giống làm R và M′ cùng lúc'],
+      ['u', 'Up wide · viết khác: Uw', 'u: hàng trên và hàng giữa sang trái', 'u′: cả hai sang phải', 'Giống làm U và E′ cùng lúc'],
+    ], 3, [0.35, 1.05, 1.7, 2.4], 'Chữ thường = xoay thêm tầng giữa sát bên');
+  },
+  render(t) { this.L.render(t); },
+});
+}
+</script>
+<script>
+{
+kit.scene('ca-khoi', {
+  init(kit) {
+    this.L = W.lesson(kit, 'ca-khoi', [
+      ['x', 'Lật cả khối như R', 'x: mặt trước đi lên trên', 'x′: mặt trước đi xuống dưới', 'Khối không bị vặn'],
+      ['y', 'Xoay cả khối như U', 'y: mặt trước quay sang trái', 'y′: mặt trước quay sang phải', 'Chỉ đổi hướng cầm'],
+      ['z', 'Nghiêng cả khối như F', 'z: thuận chiều kim đồng hồ', 'z′: ngược chiều kim đồng hồ', 'Mặt hướng vào bạn là F mới'],
+    ], 2.5, [0.3, 1.0, 1.4, 2.1], 'Sau khi xoay cả khối, các mặt đổi tên theo vị trí mới');
+  },
+  render(t) { this.L.render(t); },
+});
+}
+</script>
+<script>
+{
+const { seg, eo, lerp } = kit;
+kit.scene('ket', {
+  init(kit) {
+    this.c = W.cube('ket-cube');
+    kit.stage.append(kit.h('<div class="ground"><div class="paper"></div>' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + this.c.markup + '</svg>' +
+      '<div class="words ket-words" style="left:140px;top:250px;width:1060px;gap:36px"><p class="eyebrow">Ghi nhớ</p>' +
+      '<div class="row"><span class="key" style="min-width:190px">M E S</span><span>Tầng giữa, xoay theo L, D, F</span></div>' +
+      '<div class="row"><span class="key" style="min-width:190px">r u</span><span>Chữ thường: thêm tầng giữa</span></div>' +
+      '<div class="row"><span class="key" style="min-width:190px">x y z</span><span>Xoay cả khối, không vặn</span></div></div></div>'));
+    this.c.bind(kit.stage.querySelector('.ket-cube'));
+    this.words = Array.from(kit.stage.querySelector('.ket-words').children);
+    this.state = W.solved();
+  },
+  render(t) {
+    this.c.render(this.state, { cx: 1560, cy: 540, size: lerp(74, 78, seg(t, 0, 5)), yaw: lerp(0, 20, eo(seg(t, 0, 5))) });
+    this.words.forEach((el, i) => {
+      const p = eo(seg(t, 0.1 + i * 0.35, 0.6 + i * 0.35));
+      el.style.opacity = p;
+      el.style.transform = 'translateX(' + lerp(-24, 0, p).toFixed(1) + 'px)';
+    });
+  },
+});
+}
+</script>
+<script>
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(function () { startFilm({"scenes": [{"id": "mo-dau", "name": "Mở đầu", "dur": 2.5}, {"id": "tang-giua", "name": "Tầng giữa", "dur": 9}, {"id": "hai-tang", "name": "Hai tầng", "dur": 6}, {"id": "ca-khoi", "name": "Cả khối", "dur": 7.5}, {"id": "ket", "name": "Ghi nhớ", "dur": 5}]}); });
+</script>
+</body>
+</html>

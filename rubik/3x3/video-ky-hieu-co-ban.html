@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video ký hiệu xoay Rubik 3x3 — cơ bản</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="player.css">
+<style>
+/* base.css của video gốc */
+#stage { --ground:#FFFFFF; --main:#DC2626; --second:#111114; --accent:#2563EB; color:var(--second); font-family:var(--sans, system-ui, sans-serif) }
+.ground { position:absolute; inset:0; background:var(--ground) }
+.words { position:absolute; margin:0; display:flex; flex-direction:column; gap:24px } .words > * { margin:0 }
+.line { font-family:var(--display, var(--sans, system-ui, sans-serif)); font-size:96px; line-height:1.08; font-weight:800 } .sub { font-size:40px }
+#stage { --soft:color-mix(in srgb, var(--second) 6%, var(--ground)); --rule:color-mix(in srgb, var(--second) 18%, var(--ground)); --muted:color-mix(in srgb, var(--second) 68%, var(--ground)) }
+.art { position:absolute; inset:0; width:100%; height:100%; overflow:visible }
+.paper { position:absolute; inset:0; background-image:linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size:48px 48px; opacity:.35 }
+.eyebrow { font-size:30px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--main) }
+.muted { color:var(--muted) }
+.tag { position:absolute; width:84px; height:84px; margin:-42px 0 0 -42px; border-radius:50%; background:var(--ground); border:4px solid var(--second); display:flex; align-items:center; justify-content:center; font-size:46px; font-weight:800 }
+.key { flex:none; min-width:120px; height:76px; padding:0 18px; box-sizing:border-box; border-radius:14px; background:var(--second); color:var(--ground); display:flex; align-items:center; justify-content:center; font-size:46px; font-weight:800 }
+.row { display:flex; align-items:center; gap:28px; font-size:38px; line-height:1.3 }
+.big { font-size:220px; font-weight:800; line-height:1 }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<button id="big" type="button" aria-label="Phát video">▶</button>
+<div id="ui" class="paused">
+  <button id="play" type="button" aria-label="Phát">▶</button>
+  <div class="track"><input id="bar" type="range" min="0" value="0" aria-label="Tua video"><span id="ticks"></span></div>
+  <span id="chap"></span>
+  <span id="time"></span>
+</div>
+<script src="player.js"></script>
+<!-- shared.js + các cảnh: mã gốc của video trên Claude, giữ nguyên -->
+<script>
+// The Rubik's cube engine: a real 3x3 state, layer turns in 3D, drawn in the poster's isometric view.
+window.W = {
+  COL: { U: '#FFFFFF', F: '#16A34A', R: '#DC2626', L: '#F97316', B: '#2563EB', D: '#FACC15' },
+  PL: '#1E1E24',
+  MOVES: { R: [0, 1, -1], L: [0, -1, 1], U: [1, 1, -1], D: [1, -1, 1], F: [2, 1, -1], B: [2, -1, 1] },
+  mv(name) {
+    const m = W.MOVES[name[0]]; let q = m[2];
+    if (name.indexOf("'") > 0 || name.indexOf('′') > 0) q = -q;
+    if (name.indexOf('2') > 0) q *= 2;
+    return { axis: m[0], layer: m[1], q: q };
+  },
+  rot(v, axis, deg) {
+    const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), x = v[0], y = v[1], z = v[2];
+    if (axis === 0) return [x, y * c - z * s, y * s + z * c];
+    if (axis === 1) return [x * c + z * s, y, -x * s + z * c];
+    return [x * c - y * s, x * s + y * c, z];
+  },
+  solved() {
+    const list = [];
+    for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
+      const f = [];
+      if (x === 1) f.push({ n: [1, 0, 0], c: W.COL.R }); if (x === -1) f.push({ n: [-1, 0, 0], c: W.COL.L });
+      if (y === 1) f.push({ n: [0, 1, 0], c: W.COL.U }); if (y === -1) f.push({ n: [0, -1, 0], c: W.COL.D });
+      if (z === 1) f.push({ n: [0, 0, 1], c: W.COL.F }); if (z === -1) f.push({ n: [0, 0, -1], c: W.COL.B });
+      list.push({ p: [x, y, z], f: f });
+    }
+    return list;
+  },
+  apply(state, m) {
+    const r = (v) => W.rot(v, m.axis, m.q * 90).map(Math.round);
+    return state.map((cb) => Math.round(cb.p[m.axis]) === m.layer ? { p: r(cb.p), f: cb.f.map((fc) => ({ n: r(fc.n), c: fc.c })) } : cb);
+  },
+  // A sequence of moves in time slots [[a,b],...]: the finished ones applied, the current one turning.
+  play(seq, slots, t, ease) {
+    let s = W.solved(), turn = null;
+    seq.forEach((name, i) => {
+      const m = W.mv(name), a = slots[i][0], b = slots[i][1];
+      if (t >= b) s = W.apply(s, m);
+      else if (t > a && !turn) turn = { axis: m.axis, layer: m.layer, ang: m.q * 90 * ease((t - a) / (b - a)) };
+    });
+    return { state: s, turn: turn };
+  },
+  glob(v, o) {
+    let p = v;
+    if (o.yaw) p = W.rot(p, 1, o.yaw);
+    if (o.pitch) p = W.rot(p, 0, o.pitch);
+    return p;
+  },
+  proj(v, o) { return [o.cx + o.size * 0.8660254 * (v[0] - v[2]), o.cy + o.size * (0.5 * (v[0] + v[2]) - v[1])]; },
+  // Where a point on the cube lands on screen, for labels.
+  at(v, o) { return W.proj(W.glob(v, o), o); },
+  cube(cls) {
+    const N = 170;
+    let polys = '';
+    for (let i = 0; i < N; i++) polys += '<polygon style="stroke-linejoin:round"/>';
+    return {
+      markup: '<g class="' + cls + '"><g class="' + cls + '-body">' + polys + '</g><g class="' + cls + '-arrow">' +
+        '<path style="fill:none;stroke:var(--ground);stroke-width:22;stroke-linecap:round;stroke-linejoin:round"/><polygon style="fill:var(--ground);stroke:var(--ground);stroke-width:10;stroke-linejoin:round"/>' +
+        '<path style="fill:none;stroke:var(--second);stroke-width:11;stroke-linecap:round;stroke-linejoin:round"/><polygon style="fill:var(--second)"/></g></g>',
+      bind(g) {
+        this.polys = Array.from(g.querySelector('.' + cls + '-body').children);
+        this.arr = Array.from(g.querySelector('.' + cls + '-arrow').children);
+      },
+      render(state, o) {
+        const V = [1, 1, 1], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        const turn = o.turn, dirs = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+        const items = [];
+        for (const cb of state) {
+          const moving = turn && Math.round(cb.p[turn.axis]) === turn.layer;
+          const tf = (v) => W.glob(moving ? W.rot(v, turn.axis, turn.ang) : v, o);
+          const faces = [];
+          for (const d of dirs) {
+            const n = tf(d);
+            if (dot(n, V) < 1e-4) continue;
+            const k = d[0] ? 0 : d[1] ? 1 : 2, u = [0, 0, 0], w = [0, 0, 0];
+            u[(k + 1) % 3] = 0.5; w[(k + 2) % 3] = 0.5;
+            const c = [cb.p[0] + d[0] * 0.5, cb.p[1] + d[1] * 0.5, cb.p[2] + d[2] * 0.5];
+            const pts = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map((s) => W.proj(tf([c[0] + s[0] * u[0] + s[1] * w[0], c[1] + s[0] * u[1] + s[1] * w[1], c[2] + s[0] * u[2] + s[1] * w[2]]), o));
+            const st = cb.f.find((fc) => fc.n[0] === d[0] && fc.n[1] === d[1] && fc.n[2] === d[2]);
+            faces.push({ pts: pts, col: st ? st.c : null });
+          }
+          let grp = 0;
+          if (turn && moving) {
+            const ax = [0, 0, 0]; ax[turn.axis] = turn.layer;
+            grp = dot(W.glob(ax, o), V) > 0 ? 1 : -1;
+          }
+          items.push({ depth: dot(tf(cb.p), V), grp: grp, faces: faces });
+        }
+        items.sort((a, b) => (a.grp - b.grp) || (a.depth - b.depth));
+        let i = 0;
+        const sw = (o.size * 0.08).toFixed(1), put = (pts, fill, stroke, width) => {
+          const el = this.polys[i++];
+          el.setAttribute('points', pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '));
+          el.style.fill = fill; el.style.stroke = stroke; el.style.strokeWidth = width; el.style.display = '';
+        };
+        for (const it of items) for (const fc of it.faces) {
+          if (i >= this.polys.length - 1) break;
+          put(fc.pts, W.PL, W.PL, '2');
+          if (fc.col) {
+            const m = [0, 1].map((j) => (fc.pts[0][j] + fc.pts[1][j] + fc.pts[2][j] + fc.pts[3][j]) / 4);
+            put(fc.pts.map((p) => [m[0] + (p[0] - m[0]) * 0.74, m[1] + (p[1] - m[1]) * 0.74]), fc.col, fc.col, sw);
+          }
+        }
+        for (; i < this.polys.length; i++) this.polys[i].style.display = 'none';
+        const a = o.arrow;
+        if (!a || !(a.alpha > 0)) { this.arr.forEach((e) => { e.style.opacity = 0; }); return; }
+        const E = [[[0, 1, 0], [0, 0, 1]], [[0, 0, 1], [1, 0, 0]], [[1, 0, 0], [0, 1, 0]]][a.axis];
+        const R = 2.35, span = 58, pts = [];
+        for (let k = 0; k <= 18; k++) {
+          const ph = (45 + a.dir * (-span + 2 * span * k / 18)) * Math.PI / 180, c = Math.cos(ph) * R, s = Math.sin(ph) * R, p = [0, 0, 0];
+          p[a.axis] = a.layer;
+          for (let j = 0; j < 3; j++) p[j] += c * E[0][j] + s * E[1][j];
+          pts.push(W.at(p, o));
+        }
+        const end = pts[18], pre = pts[16], dx = end[0] - pre[0], dy = end[1] - pre[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, h = o.size * 0.36;
+        const tip = [end[0] + ux * h * 0.7, end[1] + uy * h * 0.7], b1 = [end[0] - ux * h * 0.3 - uy * h * 0.6, end[1] - uy * h * 0.3 + ux * h * 0.6], b2 = [end[0] - ux * h * 0.3 + uy * h * 0.6, end[1] - uy * h * 0.3 - ux * h * 0.6];
+        const d = 'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
+        const head = [tip, b1, b2].map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+        this.arr[0].setAttribute('d', d); this.arr[2].setAttribute('d', d);
+        this.arr[1].setAttribute('points', head); this.arr[3].setAttribute('points', head);
+        this.arr.forEach((e) => { e.style.opacity = a.alpha; });
+      },
+    };
+  },
+};
+
+</script>
+<script>
+{
+const { seg, eo, eio, lerp } = kit;
+kit.scene('mo-dau', {
+  init(kit) {
+    this.c = W.cube('mo-dau-cube');
+    kit.stage.append(kit.h('<div class="ground"><div class="paper"></div>' +
+      '<div class="mo-dau-shadow" style="position:absolute;left:1020px;top:880px;width:560px;height:90px;border-radius:50%;background:radial-gradient(closest-side, color-mix(in srgb, var(--second) 16%, transparent), transparent)"></div>' +
+      '<svg class="art mo-dau-art" viewBox="0 0 1920 1080">' + this.c.markup + '</svg>' +
+      '<div class="words mo-dau-words" style="left:140px;top:330px;width:760px"><p class="eyebrow">Rubik 3x3 · Bài 1</p><h1 class="line" style="font-size:120px">Ký hiệu xoay Rubik</h1><p class="sub muted">R U F L D B nghĩa là gì?</p></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    this.c.bind(q('.mo-dau-cube'));
+    this.words = Array.from(q('.mo-dau-words').children);
+    this.state = W.solved();
+  },
+  render(t) {
+    const s = eio(seg(t, -0.4, 1.9));
+    this.c.render(this.state, { cx: 1300, cy: 540 + lerp(-14, 0, s), size: lerp(98, 104, eo(seg(t, 0, 2.5))), yaw: lerp(-38, 0, s), pitch: lerp(-6, 0, s) });
+    this.words.forEach((el, i) => {
+      const p = eo(seg(t, -0.5 + i * 0.25, 0.1 + i * 0.25));
+      el.style.opacity = p;
+      el.style.transform = 'translateY(' + lerp(30, 0, p).toFixed(1) + 'px)';
+    });
+  },
+});
+}
+</script>
+<script>
+{
+const { seg, eo, eob, lerp } = kit;
+const SM_ROWS = [['U', 'Up', 'Trên', ''], ['F', 'Front', 'Trước', ''], ['R', 'Right', 'Phải', ''], ['L', 'Left', 'Trái', ' (khuất)'], ['B', 'Back', 'Sau', ' (khuất)'], ['D', 'Down', 'Dưới', ' (khuất)']];
+kit.scene('sau-mat', {
+  init(kit) {
+    this.c = W.cube('sau-mat-cube');
+    const rows = SM_ROWS.map((r) => '<div class="row sau-mat-row"><span class="key">' + r[0] + '</span><span><b>' + r[1] + '</b> · ' + r[2] + '<span class="muted">' + r[3] + '</span></span></div>').join('');
+    const tags = SM_ROWS.map((r, i) => '<div class="tag sau-mat-tag"' + (i > 2 ? ' style="border-style:dashed;color:var(--muted);border-color:var(--muted)"' : '') + '>' + r[0] + '</div>').join('');
+    kit.stage.append(kit.h('<div class="ground"><div class="paper"></div>' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + this.c.markup + '</svg>' + tags +
+      '<div class="words" style="left:1100px;top:200px;width:720px;gap:20px"><p class="eyebrow sau-mat-head">Mỗi chữ cái là tên một mặt</p>' + rows + '</div></div>'));
+    this.c.bind(kit.stage.querySelector('.sau-mat-cube'));
+    this.tags = Array.from(kit.stage.querySelectorAll('.sau-mat-tag'));
+    this.rows = Array.from(kit.stage.querySelectorAll('.sau-mat-row'));
+    this.head = kit.stage.querySelector('.sau-mat-head');
+    this.state = W.solved();
+  },
+  render(t) {
+    const o = { cx: 600, cy: 520, size: 98 * kit.breathe(t, 0.01, 3), yaw: lerp(4, -4, seg(t, 0, 5.5)) };
+    this.c.render(this.state, o);
+    const pos = [W.at([0, 1.5, 0], o), W.at([0, 0, 1.5], o), W.at([1.5, 0, 0], o),
+      [o.cx - 3.35 * o.size, o.cy + 0.3 * o.size], [o.cx + 2.75 * o.size, o.cy - 2.6 * o.size], [o.cx, o.cy + 3.75 * o.size]];
+    this.tags.forEach((el, i) => {
+      const a = 0.4 + i * 0.4, p = seg(t, a, a + 0.45);
+      el.style.left = pos[i][0].toFixed(1) + 'px'; el.style.top = pos[i][1].toFixed(1) + 'px';
+      el.style.opacity = Math.min(1, p * 3);
+      el.style.transform = 'scale(' + (p <= 0 ? 0.4 : eob(p, 1.7)).toFixed(3) + ')';
+    });
+    this.head.style.opacity = eo(seg(t, 0, 0.5));
+    this.rows.forEach((el, i) => {
+      const a = 0.4 + i * 0.4, p = eo(seg(t, a, a + 0.5));
+      el.style.opacity = p;
+      el.style.transform = 'translateX(' + lerp(30, 0, p).toFixed(1) + 'px)';
+    });
+  },
+});
+}
+</script>
+<script>
+{
+const { seg, eo, eio, lerp, clamp01 } = kit;
+const QT_SEQ = ['R', "R'", 'R2'], QT_SLOT = [[0.7, 1.4], [2.2, 2.9], [3.7, 4.8]];
+kit.scene('quy-tac', {
+  init(kit) {
+    this.c = W.cube('quy-tac-cube');
+    kit.stage.append(kit.h('<div class="ground"><div class="paper"></div>' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + this.c.markup + '</svg>' +
+      '<div class="words" style="left:1100px;top:250px;width:720px;gap:34px"><p class="eyebrow quy-tac-head">Ba quy tắc</p>' +
+      '<div class="row quy-tac-row" style="align-items:flex-start"><span class="key">R</span><span>Xoay 1/4 vòng <b>theo chiều kim đồng hồ</b>, khi nhìn thẳng vào mặt đó</span></div>' +
+      '<div class="row quy-tac-row" style="align-items:flex-start"><span class="key">R′</span><span>Có dấu phẩy: xoay 1/4 vòng <b>ngược chiều</b></span></div>' +
+      '<div class="row quy-tac-row" style="align-items:flex-start"><span class="key">R2</span><span>Có số 2: xoay <b>nửa vòng</b> (180°)</span></div></div></div>'));
+    this.c.bind(kit.stage.querySelector('.quy-tac-cube'));
+    this.rows = Array.from(kit.stage.querySelectorAll('.quy-tac-row'));
+    this.head = kit.stage.querySelector('.quy-tac-head');
+  },
+  render(t) {
+    const r = W.play(QT_SEQ, QT_SLOT, t, eio);
+    let act = 0;
+    QT_SLOT.forEach((s, i) => { if (t > s[0] - 0.6) act = i; });
+    const m = W.mv(QT_SEQ[act]), s = QT_SLOT[act];
+    const alpha = clamp01(seg(t, s[0] - 0.5, s[0] - 0.1)) * (1 - seg(t, s[1] + 0.3, s[1] + 0.6));
+    this.c.render(r.state, { cx: 600, cy: 540, size: 98, turn: r.turn, arrow: { axis: m.axis, layer: m.layer, dir: Math.sign(m.q), alpha: alpha } });
+    this.head.style.opacity = eo(seg(t, 0, 0.5));
+    this.rows.forEach((el, i) => {
+      const shown = eo(seg(t, QT_SLOT[i][0] - 0.7, QT_SLOT[i][0] - 0.2));
+      const on = i === act ? 1 : 0.35;
+      el.style.opacity = (shown * (i <= act ? on : 1)).toFixed(3);
+      el.style.transform = 'translateX(' + lerp(30, 0, shown).toFixed(1) + 'px)';
+    });
+  },
+});
+}
+</script>
+<script>
+{
+const { seg, eo, eio, lerp, clamp01 } = kit;
+const SP = [
+  ['R', 'Right · Phải', 'R: cột phải đi lên', 'R′: cột phải đi xuống'],
+  ['L', 'Left · Trái', 'L: cột trái đi xuống', 'L′: cột trái đi lên'],
+  ['U', 'Up · Trên', 'U: hàng trên sang trái', 'U′: hàng trên sang phải'],
+  ['D', 'Down · Dưới', 'D: hàng dưới sang phải', 'D′: hàng dưới sang trái'],
+  ['F', 'Front · Trước', 'F: mặt trước xoay thuận kim đồng hồ', 'F′: mặt trước xoay ngược'],
+  ['B', 'Back · Sau', 'B: hàng trên lớp sau sang trái', 'B′: hàng trên lớp sau sang phải'],
+];
+const SP_SEQ = [], SP_SLOT = [];
+SP.forEach((p, i) => { const a = i * 1.5; SP_SEQ.push(p[0], p[0] + "'"); SP_SLOT.push([a + 0.15, a + 0.65], [a + 0.85, a + 1.35]); });
+kit.scene('sau-phep', {
+  init(kit) {
+    this.c = W.cube('sau-phep-cube');
+    const panels = SP.map((p) => '<div class="words sau-phep-panel" style="left:1060px;top:170px;width:800px;gap:18px"><div class="big">' + p[0] + '<span class="sau-phep-prime">′</span></div><p class="sub" style="font-weight:700;font-size:48px">' + p[1] + '</p><p class="sub sau-phep-a">' + p[2] + '</p><p class="sub sau-phep-b">' + p[3] + '</p></div>').join('');
+    const keys = SP.map((p) => '<span class="key sau-phep-key" style="min-width:96px;height:72px;font-size:40px">' + p[0] + '</span>').join('');
+    kit.stage.append(kit.h('<div class="ground"><div class="paper"></div>' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + this.c.markup + '</svg>' + panels +
+      '<div class="sau-phep-keys" style="position:absolute;left:1060px;top:860px;display:flex;gap:16px">' + keys + '</div>' +
+      '<p class="muted sau-phep-note" style="position:absolute;left:140px;top:960px;margin:0;font-size:30px">Mũi tên và mô tả: nhìn từ phía trước</p></div>'));
+    const all = (s) => Array.from(kit.stage.querySelectorAll(s));
+    this.c.bind(kit.stage.querySelector('.sau-phep-cube'));
+    this.panels = all('.sau-phep-panel'); this.primes = all('.sau-phep-prime');
+    this.la = all('.sau-phep-a'); this.lb = all('.sau-phep-b'); this.keys = all('.sau-phep-key');
+  },
+  render(t) {
+    const r = W.play(SP_SEQ, SP_SLOT, t, eio);
+    const k = Math.max(0, Math.min(5, Math.floor(t / 1.5))), lt = t - k * 1.5, half = lt > 0.75 ? 1 : 0;
+    const m = W.mv(SP_SEQ[k * 2 + half]);
+    const alpha = half ? clamp01(seg(lt, 0.72, 0.85)) : clamp01(seg(lt, 0, 0.12)) * (1 - seg(lt, 0.66, 0.78));
+    this.c.render(r.state, { cx: 620, cy: 510, size: 96, turn: r.turn, arrow: { axis: m.axis, layer: m.layer, dir: Math.sign(m.q), alpha: alpha } });
+    this.panels.forEach((el, i) => {
+      const on = i === k ? eo(seg(lt, -0.05, 0.12)) : 0;
+      el.style.opacity = on;
+      el.style.transform = 'translateY(' + lerp(16, 0, on).toFixed(1) + 'px)';
+    });
+    const pb = eo(seg(lt, 0.72, 0.88));
+    this.primes[k].style.opacity = pb;
+    this.la[k].style.opacity = lerp(1, 0.35, pb);
+    this.lb[k].style.opacity = lerp(0.35, 1, pb);
+    this.primes.forEach((el, i) => { if (i !== k) el.style.opacity = 0; });
+    this.keys.forEach((el, i) => { el.style.opacity = i === k ? 1 : i < k ? 0.45 : 0.15; });
+  },
+});
+}
+</script>
+<script>
+{
+const { seg, eo, eio, lerp, clamp01 } = kit;
+const VD_SEQ = ['R', 'U', "R'", "U'"], VD_SLOT = [[0.5, 1.2], [1.4, 2.1], [2.3, 3.0], [3.2, 3.9]];
+kit.scene('vi-du', {
+  init(kit) {
+    this.c = W.cube('vi-du-cube');
+    const toks = ['R', 'U', 'R′', 'U′'].map((s) => '<span class="key vi-du-tok" style="min-width:150px;height:120px;font-size:72px;border-radius:20px">' + s + '</span>').join('');
+    kit.stage.append(kit.h('<div class="ground"><div class="paper"></div>' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + this.c.markup + '</svg>' +
+      '<div class="words" style="left:1080px;top:280px;width:760px;gap:40px"><p class="eyebrow">Ví dụ đọc công thức</p>' +
+      '<div class="vi-du-row" style="display:flex;gap:22px">' + toks + '</div>' +
+      '<p class="sub muted">Đọc từ trái sang phải, mỗi ký hiệu là một bước.</p></div></div>'));
+    this.c.bind(kit.stage.querySelector('.vi-du-cube'));
+    this.toks = Array.from(kit.stage.querySelectorAll('.vi-du-tok'));
+  },
+  render(t) {
+    const r = W.play(VD_SEQ, VD_SLOT, t, eio);
+    let act = 0;
+    VD_SLOT.forEach((s, i) => { if (t > s[0] - 0.2) act = i; });
+    const m = W.mv(VD_SEQ[act]), s = VD_SLOT[act];
+    const alpha = clamp01(seg(t, s[0] - 0.25, s[0])) * (1 - seg(t, s[1], s[1] + 0.15));
+    this.c.render(r.state, { cx: 620, cy: 540, size: 98, turn: r.turn, arrow: { axis: m.axis, layer: m.layer, dir: Math.sign(m.q), alpha: alpha } });
+    this.toks.forEach((el, i) => {
+      const sl = VD_SLOT[i], live = t > sl[0] - 0.2 && t < sl[1] + 0.1;
+      const pop = live ? 1 + 0.08 * Math.sin(Math.PI * clamp01(seg(t, sl[0] - 0.2, sl[0] + 0.2))) : 1;
+      el.style.opacity = live ? 1 : t >= sl[1] ? 0.45 : 0.2;
+      el.style.transform = 'scale(' + pop.toFixed(3) + ')';
+    });
+  },
+});
+}
+</script>
+<script>
+{
+const { seg, eo, lerp } = kit;
+kit.scene('ket', {
+  init(kit) {
+    this.c = W.cube('ket-cube');
+    kit.stage.append(kit.h('<div class="ground"><div class="paper"></div>' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + this.c.markup + '</svg>' +
+      '<div class="words ket-words" style="left:140px;top:300px;width:1000px;gap:30px"><p class="eyebrow">Ghi nhớ</p>' +
+      '<div class="row" style="gap:22px;font-size:46px"><span class="key">R</span><span>thuận</span><span class="key">R′</span><span>ngược</span><span class="key">R2</span><span>nửa vòng</span></div>' +
+      '<p class="sub muted">Luôn cầm F hướng vào bạn, U ở trên.</p></div></div>'));
+    this.c.bind(kit.stage.querySelector('.ket-cube'));
+    this.words = Array.from(kit.stage.querySelector('.ket-words').children);
+    this.state = W.solved();
+  },
+  render(t) {
+    this.c.render(this.state, { cx: 1500, cy: 540, size: lerp(80, 84, seg(t, 0, 3)), yaw: lerp(0, 16, eo(seg(t, 0, 3))) });
+    this.words.forEach((el, i) => {
+      const p = eo(seg(t, 0.1 + i * 0.3, 0.6 + i * 0.3));
+      el.style.opacity = p;
+      el.style.transform = 'translateY(' + lerp(24, 0, p).toFixed(1) + 'px)';
+    });
+  },
+});
+}
+</script>
+<script>
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(function () { startFilm({"scenes": [{"id": "mo-dau", "name": "Mở đầu", "dur": 2.5}, {"id": "sau-mat", "name": "Sáu mặt", "dur": 5.5}, {"id": "quy-tac", "name": "Quy tắc", "dur": 5.5}, {"id": "sau-phep", "name": "Sáu phép xoay", "dur": 9}, {"id": "vi-du", "name": "Ví dụ", "dur": 4.5}, {"id": "ket", "name": "Ghi nhớ", "dur": 3}]}); });
+</script>
+</body>
+</html>

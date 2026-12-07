@@ -1,6 +1,6 @@
 # dongquan.net
 
-Website học tiếng Anh & blog cá nhân của **Nguyễn Viết Đông Quân**.
+Website học tiếng Anh của **Nguyễn Viết Đông Quân**.
 
 Site tĩnh (HTML/CSS/JS thuần), host trên **GitHub Pages**, domain `dongquan.net` quản lý qua **Cloudflare** (đã cấu hình DNS — record A + CNAME xong).
 
@@ -123,11 +123,10 @@ Các khối dựng sẵn khác của bài học: `.box` (`.goal` `.tip` `.warn` 
 `.step` (cần `data-step="1"`), `.diagram` + `.diagram-grid.two` + `.script-card`,
 `.checklist`, `.stage-mock`, `.challenge`, `.lesson-nav`.
 
-### 4. Thêm nội dung mới (Chủ điểm ngữ pháp / Bài tập làm thêm / Blog)
-- Build file `.html` mới (có thể copy 1 file mẫu có sẵn trong `grammar/`, `extra/`, hoặc `blog/posts/` rồi sửa nội dung)
+### 4. Thêm nội dung mới (Chủ điểm ngữ pháp / Bài tập làm thêm / Rubik)
+- Build file `.html` mới (có thể copy 1 file mẫu có sẵn trong `grammar/`, `extra/`, hoặc `rubik/` rồi sửa nội dung)
 - Đặt đúng tag `<title>Tên bài học</title>` trong file — đây là tiêu đề sẽ hiện ra ở trang danh sách
-- Với bài blog, đặt tên file theo định dạng `YYYY-MM-DD-slug.html` (ví dụ `2026-09-01-ngay-dau-tuan.html`) để tự sắp theo ngày
-- Copy file vào đúng thư mục (`grammar/`, `extra/`, hoặc `blog/posts/`), commit + push
+- Copy file vào đúng thư mục (`grammar/`, `extra/`, hoặc `rubik/`), commit + push
 - **Không cần sửa gì thêm** — GitHub Actions (`.github/workflows/build-index.yml`) sẽ tự quét và cập nhật `index.json`, danh sách trên site tự hiện ra sau khoảng 1 phút
 
 Muốn test script sinh danh sách ngay trên máy (không cần đợi GitHub Actions):
@@ -147,7 +146,7 @@ dongquan-net/
 │   └── js/
 │       ├── main.js
 │       ├── firebase-config.js   # ⚠️ CẦN ĐIỀN CONFIG THẬT
-│       └── list-loader.js       # dùng chung cho grammar/extra/long-term/blog
+│       └── list-loader.js       # dùng chung cho grammar/extra/long-term/rubik
 ├── kmh/                       # Module Bài tập KMH (Firebase)
 │   ├── index.html
 │   └── kmh.js
@@ -166,11 +165,11 @@ dongquan-net/
 ├── long-term/                 # Bài tập dài hạn — file PDF commit thẳng vào repo
 │   ├── index.html
 │   └── index.json             # tự sinh, không sửa tay
-├── blog/
+├── rubik/                     # Góc Rubik (tự đồng bộ như grammar/)
 │   ├── index.html
-│   └── posts/
-│       ├── index.json
-│       └── 2026-08-11-chao-mung.html  (bài mẫu)
+│   ├── index.json             # tự sinh, không sửa tay
+│   ├── rubik-3x3.html         # bài Rubik 3x3: nhúng 2 trang A4 + 2 video
+│   └── 3x3/                   # trang A4 & video (player.js chạy lại mã cảnh gốc)
 ├── scripts/build-index.js     # Script sinh index.json
 └── .github/workflows/build-index.yml  # GitHub Actions tự chạy script trên
 ```

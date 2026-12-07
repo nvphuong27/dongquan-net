@@ -9,7 +9,7 @@ on:
       - 'scratch/**'
       - 'stories/**'
       - 'long-term/**'
-      - 'blog/posts/**'
+      - 'rubik/**'
   workflow_dispatch: {}
 
 permissions:
@@ -34,4 +34,4 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "chore: auto-update index.json [skip ci]"
-          file_pattern: "grammar/index.json extra/index.json scratch/index.json stories/index.json long-term/index.json blog/posts/index.json"
+          file_pattern: "grammar/index.json extra/index.json scratch/index.json stories/index.json long-term/index.json rubik/index.json"
