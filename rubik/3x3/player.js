@@ -73,6 +73,28 @@
       if (T >= total) { T = total; draw(); setPlaying(false); return; }
       draw(); requestAnimationFrame(tick);
     }
+    // Toàn màn hình: dùng Fullscreen API (cả bản webkit cho iPad/Safari cũ);
+    // trình duyệt không hỗ trợ (iPhone) thì mở video sang tab riêng.
+    const fsBtn = document.getElementById('fs'), de = document.documentElement;
+    const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const fsOn = de.requestFullscreen || de.webkitRequestFullscreen;
+    const fsOff = document.exitFullscreen || document.webkitExitFullscreen;
+    fsBtn.onclick = () => {
+      if (fsEl()) { fsOff.call(document); return; }
+      const canFs = fsOn && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
+      if (canFs) { const r = fsOn.call(de); if (r && r.catch) r.catch(() => {}); }
+      else if (window.top !== window) window.open(location.href, '_blank');
+    };
+    const fsSync = () => {
+      const on = !!fsEl();
+      fsBtn.textContent = on ? '✕' : '⛶';
+      fsBtn.setAttribute('aria-label', on ? 'Thoát toàn màn hình' : 'Toàn màn hình');
+      fsBtn.title = fsBtn.getAttribute('aria-label');
+      fit();
+    };
+    document.addEventListener('fullscreenchange', fsSync);
+    document.addEventListener('webkitfullscreenchange', fsSync);
+    addEventListener('keydown', (e) => { if (e.key === 'f' || e.key === 'F') fsBtn.click(); });
     btn.onclick = () => setPlaying(!playing);
     big.onclick = () => setPlaying(true);
     root.onclick = () => setPlaying(!playing);
