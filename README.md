@@ -147,6 +147,8 @@ dongquan-net/
 │       ├── main.js
 │       ├── firebase-config.js   # ⚠️ CẦN ĐIỀN CONFIG THẬT
 │       └── list-loader.js       # dùng chung cho grammar/extra/long-term/rubik
+├── english/                  # Tab "English": trang gom KMH, Grammar, Extra, Long-term
+│   └── index.html
 ├── kmh/                       # Module Bài tập KMH (Firebase)
 │   ├── index.html
 │   └── kmh.js
