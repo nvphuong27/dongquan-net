@@ -8,7 +8,7 @@ const TIMETABLE = {
   schoolYear: 'Năm học 2026 – 2027 · Học kỳ 1',
   className: 'Lớp 2/10',
   teacher:  'Nguyễn Thị Như Huỳnh',
-  effectiveFrom: 'Thực hiện từ ngày 21/09/2026',
+  effectiveFrom: 'Thực hiện từ ngày 07/12/2026',
 
   days: [
     { key: 'mon', label: 'Thứ 2', short: 'T2', jsDay: 1 },
@@ -28,28 +28,28 @@ const TIMETABLE = {
       rows: [
         [
           { s: 'Chào cờ',                  t: 'C. Huỳnh', r: '2.10' },
-          { s: 'Tiếng Việt (Nói – nghe)',  t: 'C. Huỳnh', r: '2.10' },
-          { s: 'Âm nhạc (TC)',             t: 'C. Ngọc',  r: 'Phòng AN',    x: true },
+          { s: 'Tiếng Việt (Tập viết)',    t: 'C. Huỳnh', r: '2.10' },
+          { s: 'Tiếng Anh',                t: 'C. Uyên',  r: 'Phòng AV',    x: true },
           { s: 'Mĩ thuật',                 t: 'C. Thủy',  r: 'Phòng MT',    x: true },
           { s: 'Toán',                     t: 'C. Huỳnh', r: '2.10' }
         ],
         [
           { s: 'Toán',                     t: 'C. Huỳnh', r: '2.10' },
-          { s: 'Tiếng Việt (Tập viết)',    t: 'C. Huỳnh', r: '2.10' },
+          { s: 'Tiếng Việt (Nói – nghe)',  t: 'C. Huỳnh', r: '2.10' },
           { s: 'Tiếng Anh',                t: 'C. Uyên',  r: 'Phòng AV',    x: true },
           { s: 'Tiếng Việt (LTVC)',        t: 'C. Huỳnh', r: '2.10' },
-          { s: 'Toán (TC)',                t: 'C. Loan',  r: 'VH khối 2',   x: true }
+          { s: 'Toán (TC2)',               t: 'C. Loan',  r: 'VH khối 2',   x: true }
         ],
         [
           { s: 'Tiếng Việt (Đọc)',         t: 'C. Huỳnh', r: '2.10' },
           { s: 'Toán',                     t: 'C. Huỳnh', r: '2.10' },
           { s: 'Toán',                     t: 'C. Huỳnh', r: '2.10' },
-          { s: 'Tự nhiên và Xã hội',       t: 'C. Huỳnh', r: '2.10' },
+          { s: 'Toán (TC1)',               t: 'C. Liên',  x: true },
           { s: 'Tiếng Việt (LVĐ)',         t: 'C. Huỳnh', r: '2.10' }
         ],
         [
           { s: 'Tiếng Việt (Đọc)',         t: 'C. Huỳnh', r: '2.10' },
-          { s: 'Tiếng Anh',                t: 'C. Uyên',  r: 'Phòng AV',    x: true },
+          { s: 'ĐTV',                      t: 'C. Huỳnh', r: '2.10' },
           { s: 'Đạo đức',                  t: 'C. Loan',  r: 'VH khối 2',   x: true },
           { s: 'Thể dục',                  t: 'Th. Viên', r: 'Sân thể dục', x: true },
           { s: 'Tiếng Việt (ĐMR)',         t: 'C. Huỳnh', r: '2.10' }
@@ -61,7 +61,7 @@ const TIMETABLE = {
       label: 'Buổi chiều',
       icon: '🌙',
       time: '13h45 – 16h15',
-      timeByDay: { wed: '13h45 – 15h50', fri: '13h45 – 15h50' }, // thứ 4 & thứ 6 tan sớm
+      timeByDay: { fri: '13h45 – 15h50' }, // thứ 6 tan sớm
       rows: [
         [
           { s: 'Thể dục',                  t: 'Th. Viên', r: 'Sân thể dục', x: true },
@@ -80,7 +80,7 @@ const TIMETABLE = {
         [
           { s: 'Âm nhạc',                  t: 'C. Ngọc',  r: 'Phòng AN',    x: true },
           { s: 'Tự nhiên và Xã hội',       t: 'C. Huỳnh', r: '2.10' },
-          null,
+          { s: 'Tự nhiên và Xã hội',       t: 'C. Huỳnh', r: '2.10' },
           { s: 'Hoạt động trải nghiệm',    t: 'C. Huỳnh', r: '2.10' },
           null
         ]
@@ -90,6 +90,7 @@ const TIMETABLE = {
 
   glossary: [
     ['ĐMR',          'Đọc mở rộng'],
+    ['ĐTV',          'Đọc thư viện'],
     ['LTVC',         'Luyện từ và câu'],
     ['LVĐ',          'Luyện viết đoạn'],
     ['TC',           'Tiết tăng cường'],
