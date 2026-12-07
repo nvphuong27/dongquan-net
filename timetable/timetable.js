@@ -90,7 +90,7 @@ const TIMETABLE = {
 
   glossary: [
     ['ĐMR',          'Đọc mở rộng'],
-    ['ĐTV',          'Đọc thư viện'],
+    ['ĐTV',          'Đọc Tiếng Việt'],
     ['LTVC',         'Luyện từ và câu'],
     ['LVĐ',          'Luyện viết đoạn'],
     ['TC',           'Tiết tăng cường'],
