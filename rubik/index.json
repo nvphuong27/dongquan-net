@@ -1,6 +1,10 @@
 [
   {
-    "file": "rubik-3x3.html",
-    "title": "Rubik 3x3 — Ký hiệu xoay cơ bản & nâng cao"
+    "file": "rubik-3x3-bai-1-ky-hieu-xoay.html",
+    "title": "Rubik 3x3 · Bài 1 — Ký hiệu xoay cơ bản và nâng cao"
+  },
+  {
+    "file": "rubik-3x3-bai-2-cac-buoc-giai.html",
+    "title": "Rubik 3x3 · Bài 2 — Các bước giải cơ bản"
   }
 ]

@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video giải Rubik 3x3 — Bước 1, 2, 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="player.css">
+<style>
+/* base.css của video gốc */
+#stage { --ground:#FFFFFF; --main:#DC2626; --second:#111114; --accent:#2563EB; color:var(--second); font-family:var(--sans, system-ui, sans-serif) }
+.ground { position:absolute; inset:0; background:var(--ground) }
+.words { position:absolute; margin:0; display:flex; flex-direction:column; gap:24px } .words > * { margin:0 }
+.line { font-family:var(--display, var(--sans, system-ui, sans-serif)); font-size:96px; line-height:1.08; font-weight:800 } .sub { font-size:40px }
+#stage { --rule:color-mix(in srgb, var(--second) 18%, var(--ground)); --muted:color-mix(in srgb, var(--second) 68%, var(--ground)) }
+.art { position:absolute; inset:0; width:100%; height:100%; overflow:visible }
+.paper { position:absolute; inset:0; background-image:linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size:48px 48px; opacity:.35 }
+.eyebrow { font-size:30px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--main) }
+.muted { color:var(--muted) }
+.key { flex:none; min-width:86px; height:72px; padding:0 16px; box-sizing:border-box; border-radius:14px; background:var(--second); color:var(--ground); display:flex; align-items:center; justify-content:center; font-size:38px; font-weight:800 }
+.row { display:flex; align-items:center; gap:28px; font-size:38px; line-height:1.3 }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<button id="big" type="button" aria-label="Phát video">▶</button>
+<div id="ui" class="paused">
+  <button id="play" type="button" aria-label="Phát">▶</button>
+  <div class="track"><input id="bar" type="range" min="0" value="0" aria-label="Tua video"><span id="ticks"></span></div>
+  <span id="chap"></span>
+  <span id="time"></span>
+  <button id="fs" type="button" aria-label="Toàn màn hình" title="Toàn màn hình">⛶</button>
+</div>
+<script src="player.js"></script>
+<!-- shared.js + các cảnh: mã gốc của video trên Claude, giữ nguyên -->
+<script>
+// The Rubik's cube engine: a real 3x3 state that remembers where each piece belongs, layer turns in 3D,
+// drawn in the poster's isometric view. Held white down, yellow up, green front, orange right.
+window.W = {
+  HEX: { Y: '#FACC15', W: '#FFFFFF', G: '#16A34A', O: '#F97316', R: '#DC2626', B: '#2563EB' },
+  GRAY: '#D4D4D8', PL: '#1E1E24', HL: '#DB2777',
+  MOVES: { R: [0, [1], -1], L: [0, [-1], 1], U: [1, [1], -1], D: [1, [-1], 1], F: [2, [1], -1], B: [2, [-1], 1] },
+  mv(name) {
+    const m = W.MOVES[name[0]]; let q = m[2];
+    if (name.indexOf("'") > 0) q = -q;
+    if (name.indexOf('2') > 0) q *= 2;
+    return { axis: m[0], layers: m[1], q: q };
+  },
+  rot(v, axis, deg) {
+    const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), x = v[0], y = v[1], z = v[2];
+    if (axis === 0) return [x, y * c - z * s, y * s + z * c];
+    if (axis === 1) return [x * c + z * s, y, -x * s + z * c];
+    return [x * c - y * s, x * s + y * c, z];
+  },
+  solved() {
+    const list = [], side = [[[1, 0, 0], 'O'], [[-1, 0, 0], 'R'], [[0, 1, 0], 'Y'], [[0, -1, 0], 'W'], [[0, 0, 1], 'G'], [[0, 0, -1], 'B']];
+    for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
+      const p = [x, y, z], f = [];
+      side.forEach((s) => { const k = s[0][0] ? 0 : s[0][1] ? 1 : 2; if (p[k] === s[0][k]) f.push({ n: s[0], c: s[1] }); });
+      list.push({ h: p, p: p, f: f });
+    }
+    return list;
+  },
+  apply(state, m) {
+    const r = (v) => W.rot(v, m.axis, m.q * 90).map(Math.round);
+    return state.map((cb) => m.layers.indexOf(Math.round(cb.p[m.axis])) >= 0 ? { h: cb.h, p: r(cb.p), f: cb.f.map((fc) => ({ n: r(fc.n), c: fc.c })) } : cb);
+  },
+  split(alg) { return alg.trim().split(/\s+/).filter(Boolean); },
+  inv(alg) { return W.split(alg).reverse().map((m) => m.indexOf('2') > 0 ? m : m.indexOf("'") > 0 ? m[0] : m + "'").join(' '); },
+  run(st, alg) { W.split(alg).forEach((m) => { st = W.apply(st, W.mv(m)); }); return st; },
+  pretty(m) { return m.replace("'", '′'); },
+  play(seq, slots, t, ease, start) {
+    let s = start || W.solved(), turn = null;
+    seq.forEach((name, i) => {
+      const m = W.mv(name), a = slots[i][0], b = slots[i][1];
+      if (t >= b) s = W.apply(s, m);
+      else if (t > a && !turn) turn = { axis: m.axis, layers: m.layers, ang: m.q * 90 * ease((t - a) / (b - a)) };
+    });
+    return { state: s, turn: turn };
+  },
+  glob(v, o) {
+    let p = v;
+    if (o.roll) p = W.rot(p, 2, o.roll);
+    if (o.yaw) p = W.rot(p, 1, o.yaw);
+    if (o.pitch) p = W.rot(p, 0, o.pitch);
+    return p;
+  },
+  proj(v, o) { return [o.cx + o.size * 0.8660254 * (v[0] - v[2]), o.cy + o.size * (0.5 * (v[0] + v[2]) - v[1])]; },
+  at(v, o) { return W.proj(W.glob(v, o), o); },
+  // Which stickers a step cares about; the rest are drawn grey.
+  isCenter(h) { return Math.abs(h[0]) + Math.abs(h[1]) + Math.abs(h[2]) === 1; },
+  isEdge(h) { return Math.abs(h[0]) + Math.abs(h[1]) + Math.abs(h[2]) === 2; },
+  cube(cls) {
+    let polys = '';
+    for (let i = 0; i < 170; i++) polys += '<polygon style="stroke-linejoin:round"/>';
+    return {
+      markup: '<g class="' + cls + '"><g class="' + cls + '-body">' + polys + '</g><g class="' + cls + '-arrow">' +
+        '<path style="fill:none;stroke:var(--ground);stroke-width:22;stroke-linecap:round;stroke-linejoin:round"/><polygon style="fill:var(--ground);stroke:var(--ground);stroke-width:10;stroke-linejoin:round"/>' +
+        '<path style="fill:none;stroke:var(--second);stroke-width:11;stroke-linecap:round;stroke-linejoin:round"/><polygon style="fill:var(--second)"/></g></g>',
+      bind(g) {
+        this.polys = Array.from(g.querySelector('.' + cls + '-body').children);
+        this.arr = Array.from(g.querySelector('.' + cls + '-arrow').children);
+      },
+      render(state, o) {
+        const V = [1, 1, 1], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        const turn = o.turn, dirs = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+        let sgn = 1;
+        if (turn) { const ax = [0, 0, 0]; ax[turn.axis] = 1; sgn = dot(W.glob(ax, o), V) >= 0 ? 1 : -1; }
+        const items = [];
+        for (const cb of state) {
+          const moving = turn && turn.layers.indexOf(Math.round(cb.p[turn.axis])) >= 0;
+          const tf = (v) => W.glob(moving ? W.rot(v, turn.axis, turn.ang) : v, o);
+          const faces = [];
+          for (const d of dirs) {
+            if (dot(tf(d), V) < 1e-4) continue;
+            const k = d[0] ? 0 : d[1] ? 1 : 2, u = [0, 0, 0], w = [0, 0, 0];
+            u[(k + 1) % 3] = 0.5; w[(k + 2) % 3] = 0.5;
+            const c = [cb.p[0] + d[0] * 0.5, cb.p[1] + d[1] * 0.5, cb.p[2] + d[2] * 0.5];
+            const pts = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map((s) => W.proj(tf([c[0] + s[0] * u[0] + s[1] * w[0], c[1] + s[0] * u[1] + s[1] * w[1], c[2] + s[0] * u[2] + s[1] * w[2]]), o));
+            const st = cb.f.find((fc) => fc.n[0] === d[0] && fc.n[1] === d[1] && fc.n[2] === d[2]);
+            faces.push({ pts: pts, col: st ? (o.mask && !o.mask(cb.h, st.c) ? W.GRAY : W.HEX[st.c]) : null, hl: st && o.hl && o.hl(cb.h) });
+          }
+          const grp = turn ? Math.round(cb.p[turn.axis]) * sgn : 0;
+          items.push({ depth: dot(tf(cb.p), V), grp: grp, faces: faces });
+        }
+        items.sort((a, b) => (a.grp - b.grp) || (a.depth - b.depth));
+        let i = 0;
+        const sw = (o.size * 0.08).toFixed(1), hw = (o.size * (o.hlw || 0.13)).toFixed(1), put = (pts, fill, width, stroke) => {
+          const el = this.polys[i++];
+          el.setAttribute('points', pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '));
+          el.style.fill = fill; el.style.stroke = stroke || fill; el.style.strokeWidth = width; el.style.display = '';
+        };
+        for (const it of items) for (const fc of it.faces) {
+          if (i >= this.polys.length - 1) break;
+          put(fc.pts, W.PL, '2');
+          if (fc.col) {
+            const m = [0, 1].map((j) => (fc.pts[0][j] + fc.pts[1][j] + fc.pts[2][j] + fc.pts[3][j]) / 4);
+            if (fc.hl) put(fc.pts.map((p) => [m[0] + (p[0] - m[0]) * 0.7, m[1] + (p[1] - m[1]) * 0.7]), fc.col, hw, W.HL);
+            else put(fc.pts.map((p) => [m[0] + (p[0] - m[0]) * 0.74, m[1] + (p[1] - m[1]) * 0.74]), fc.col, sw);
+          }
+        }
+        for (; i < this.polys.length; i++) this.polys[i].style.display = 'none';
+        const a = o.arrow;
+        if (!a || !(a.alpha > 0)) { this.arr.forEach((e) => { e.style.opacity = 0; }); return; }
+        const E = [[[0, 1, 0], [0, 0, 1]], [[0, 0, 1], [1, 0, 0]], [[1, 0, 0], [0, 1, 0]]][a.axis];
+        const R = 2.35, span = 58, pts = [];
+        for (let k = 0; k <= 18; k++) {
+          const ph = (45 + a.dir * (-span + 2 * span * k / 18)) * Math.PI / 180, c = Math.cos(ph) * R, s = Math.sin(ph) * R, p = [0, 0, 0];
+          p[a.axis] = a.layer;
+          for (let j = 0; j < 3; j++) p[j] += c * E[0][j] + s * E[1][j];
+          pts.push(W.at(p, o));
+        }
+        const end = pts[18], pre = pts[16], dx = end[0] - pre[0], dy = end[1] - pre[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, h = o.size * 0.36;
+        const tip = [end[0] + ux * h * 0.7, end[1] + uy * h * 0.7], b1 = [end[0] - ux * h * 0.3 - uy * h * 0.6, end[1] - uy * h * 0.3 + ux * h * 0.6], b2 = [end[0] - ux * h * 0.3 + uy * h * 0.6, end[1] - uy * h * 0.3 - ux * h * 0.6];
+        const d = 'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
+        const head = [tip, b1, b2].map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+        this.arr[0].setAttribute('d', d); this.arr[2].setAttribute('d', d);
+        this.arr[1].setAttribute('points', head); this.arr[3].setAttribute('points', head);
+        this.arr.forEach((e) => { e.style.opacity = a.alpha; });
+      },
+    };
+  },
+  // A step, played for real: the cube starts where the solution undoes, then runs it move by move.
+  // o: { step, title, lines: [..], segs: [{ cap, moves, hold }], per, lead, mask, flipLast }
+  demo(kit, id, o) {
+    const per = o.per || 0.45, segT = [], seq = [], slots = [];
+    let t = o.lead || 0.9;
+    o.segs.forEach((s) => {
+      const a = t;
+      W.split(s.moves || '').forEach((m) => { seq.push(m); slots.push([t, t + per * 0.82]); t += per; });
+      t += s.hold || 0;
+      segT.push([a, t]);
+    });
+    const start = W.run(W.solved(), W.inv(seq.join(' ')));
+    const c = W.cube(id + '-cube');
+    let k0 = 0;
+    const caps = o.segs.map((s) => '<p class="' + id + '-cap" style="grid-area:1/1;font-size:40px;font-weight:700;line-height:1.25">' + s.cap + '</p>').join('');
+    const rows = o.segs.map((s) => {
+      const ms = W.split(s.moves || '');
+      const r = '<div class="' + id + '-row" style="grid-area:1/1;display:flex;flex-wrap:wrap;gap:12px">' + ms.map((m, j) => '<span class="key ' + id + '-tok" data-i="' + (k0 + j) + '">' + W.pretty(m) + '</span>').join('') + '</div>';
+      k0 += ms.length;
+      return r;
+    }).join('');
+    const lines = o.lines.map((l) => '<p class="sub muted" style="font-size:32px;line-height:1.35">' + l + '</p>').join('');
+    kit.stage.append(kit.h('<div class="ground"><div class="paper"></div><svg class="art" viewBox="0 0 1920 1080">' + c.markup + '</svg>' +
+      '<div class="words" style="left:1020px;top:96px;width:820px;gap:16px"><p class="eyebrow">Bước ' + o.step + '</p><h2 class="line" style="font-size:72px">' + o.title + '</h2>' + lines +
+      '<div style="display:grid;margin-top:26px">' + caps + '</div><div style="display:grid;margin-top:8px">' + rows + '</div></div></div>'));
+    const all = (s) => Array.from(kit.stage.querySelectorAll(s));
+    c.bind(kit.stage.querySelector('.' + id + '-cube'));
+    const CAP = all('.' + id + '-cap'), ROW = all('.' + id + '-row'), TOK = all('.' + id + '-tok');
+    const last = segT[segT.length - 1][0];
+    return {
+      end: t,
+      render(t) {
+        const r = W.play(seq, slots, t, kit.eio, start);
+        let si = 0;
+        segT.forEach((s, i) => { if (t >= s[0] - 0.3) si = i; });
+        let mi = -1;
+        slots.forEach((s, i) => { if (t >= s[0] - 0.2) mi = i; });
+        let arrow = null;
+        if (mi >= 0) {
+          const m = W.mv(seq[mi]), s = slots[mi];
+          arrow = { axis: m.axis, layer: m.layers[0], dir: Math.sign(m.q), alpha: kit.clamp01(kit.seg(t, s[0] - 0.2, s[0])) * (1 - kit.seg(t, s[1], s[1] + 0.12)) };
+        }
+        const roll = o.flipLast ? 180 * kit.eio(kit.seg(t, last + 0.2, last + 1.4)) : 0;
+        c.render(r.state, { cx: 560, cy: 520, size: 92, turn: r.turn, mask: o.mask, arrow: arrow, roll: roll, yaw: 2 * Math.sin(t * 0.6) });
+        CAP.forEach((el, i) => {
+          const on = i === si ? (i === 0 ? 1 : kit.eo(kit.seg(t, segT[i][0] - 0.3, segT[i][0] - 0.05))) : 0;
+          el.style.opacity = on;
+          el.style.transform = 'translateY(' + kit.lerp(14, 0, on).toFixed(1) + 'px)';
+          ROW[i].style.opacity = i === si ? 1 : 0;
+        });
+        TOK.forEach((el) => {
+          const j = +el.getAttribute('data-i'), s = slots[j], live = t >= s[0] - 0.2 && t < s[1] + 0.1;
+          el.style.opacity = live ? 1 : t >= s[1] ? 0.4 : 0.16;
+          el.style.transform = 'scale(' + (live ? 1 + 0.08 * Math.sin(Math.PI * kit.clamp01(kit.seg(t, s[0] - 0.2, s[1] + 0.1))) : 1).toFixed(3) + ')';
+        });
+      },
+    };
+  },
+  // Opening card: the words on the left, the cube turning slowly on the right.
+  title(kit, id, eyebrow, title, sub, mask) {
+    const c = W.cube(id + '-cube'), st = W.solved();
+    kit.stage.append(kit.h('<div class="ground"><div class="paper"></div>' +
+      '<div style="position:absolute;left:1040px;top:880px;width:560px;height:90px;border-radius:50%;background:radial-gradient(closest-side, color-mix(in srgb, var(--second) 16%, transparent), transparent)"></div>' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + c.markup + '</svg>' +
+      '<div class="words ' + id + '-words" style="left:140px;top:300px;width:820px"><p class="eyebrow">' + eyebrow + '</p><h1 class="line" style="font-size:104px">' + title + '</h1><p class="sub muted">' + sub + '</p></div></div>'));
+    c.bind(kit.stage.querySelector('.' + id + '-cube'));
+    const words = Array.from(kit.stage.querySelector('.' + id + '-words').children);
+    return {
+      render(t) {
+        const s = kit.eio(kit.seg(t, -0.4, 1.8));
+        c.render(st, { cx: 1320, cy: 540, size: kit.lerp(96, 101, kit.eo(kit.seg(t, 0, 2.5))), yaw: kit.lerp(-34, 0, s), mask: mask });
+        words.forEach((el, i) => {
+          const p = kit.eo(kit.seg(t, -0.5 + i * 0.25, 0.1 + i * 0.25));
+          el.style.opacity = p;
+          el.style.transform = 'translateY(' + kit.lerp(30, 0, p).toFixed(1) + 'px)';
+        });
+      },
+    };
+  },
+  // End card: the formulas to remember, the finished cube beside them.
+  recap(kit, id, head, rows, mask) {
+    const c = W.cube(id + '-cube'), st = W.solved();
+    const rr = rows.map((r) => '<div class="row" style="gap:22px;align-items:flex-start"><span class="key" style="min-width:76px;height:64px;font-size:34px;background:var(--main)">' + r[0] + '</span><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:36px;font-weight:700">' + r[1] + '</span><span class="muted" style="font-size:34px;font-family:var(--mono, ui-monospace, monospace)">' + r[2] + '</span></div></div>').join('');
+    kit.stage.append(kit.h('<div class="ground"><div class="paper"></div><svg class="art" viewBox="0 0 1920 1080">' + c.markup + '</svg>' +
+      '<div class="words ' + id + '-words" style="left:140px;top:170px;width:1140px;gap:34px"><p class="eyebrow">' + head + '</p>' + rr + '</div></div>'));
+    c.bind(kit.stage.querySelector('.' + id + '-cube'));
+    const words = Array.from(kit.stage.querySelector('.' + id + '-words').children);
+    return {
+      render(t) {
+        c.render(st, { cx: 1580, cy: 560, size: kit.lerp(70, 74, kit.seg(t, 0, 4)), yaw: kit.lerp(0, 18, kit.eo(kit.seg(t, 0, 4))), mask: mask });
+        words.forEach((el, i) => {
+          const p = kit.eo(kit.seg(t, 0.1 + i * 0.3, 0.6 + i * 0.3));
+          el.style.opacity = p;
+          el.style.transform = 'translateX(' + kit.lerp(-24, 0, p).toFixed(1) + 'px)';
+        });
+      },
+    };
+  },
+};
+
+// Highlights and paths: ring the pieces that move and draw where they go.
+Object.assign(window.W, {
+  // Where one piece (by its home) sits at time t, on screen: its centre pushed out to the surface.
+  where(seq, slots, start, home, t, o, ease) {
+    const r = W.play(seq, slots, t, ease, start);
+    const cb = r.state.find((c) => c.h[0] === home[0] && c.h[1] === home[1] && c.h[2] === home[2]);
+    let p = cb.p;
+    if (r.turn && r.turn.layers.indexOf(Math.round(p[r.turn.axis])) >= 0) p = W.rot(p, r.turn.axis, r.turn.ang);
+    return W.at([p[0] * 1.2, p[1] * 1.2, p[2] * 1.2], o);
+  },
+  // A step, played for real: the cube starts where the solution undoes, then runs it move by move.
+  // o: { step, title, lines, per, lead, mask, base, flipLast, segs: [{ cap, note, moves, hold, focus, at, same, path, goal }] }
+  // focus: homes of the pieces to ring; at: positions (at the segment's start) of the pieces to ring;
+  // same: ring the previous segment's pieces; path: draw where each ringed piece travels; goal: mark where they belong.
+  demo(kit, id, o) {
+    const per = o.per || 0.8, segT = [], seq = [], slots = [], mv0 = [];
+    let t = o.lead || 0.9;
+    o.segs.forEach((s) => {
+      const a = t;
+      mv0.push(seq.length);
+      W.split(s.moves || '').forEach((m) => { seq.push(m); slots.push([t, t + per * 0.8]); t += per; });
+      t += s.hold || 0;
+      segT.push([a, t]);
+    });
+    const start = W.run(W.run(W.solved(), o.base || ''), W.inv(seq.join(' ')));
+    const V = { cx: 560, cy: 540, size: 92 };
+    // Resolve each segment's ringed pieces, and sample their paths once.
+    let prev = [];
+    const segs = o.segs.map((s, i) => {
+      let homes = s.same ? prev : (s.focus || []);
+      if (s.at) {
+        const st = W.play(seq, slots, segT[i][0], kit.eio, start).state;
+        homes = s.at.map((p) => st.find((c) => c.p[0] === p[0] && c.p[1] === p[1] && c.p[2] === p[2]).h);
+      }
+      const n = W.split(s.moves || '').length, paths = [];
+      if (s.path && n) {
+        const t0 = slots[mv0[i]][0] - 0.05, t1 = slots[mv0[i] + n - 1][1] + 0.05;
+        homes.forEach((h) => {
+          const pts = [];
+          for (let u = t0; u <= t1 + 1e-6; u += 0.025) pts.push([u, W.where(seq, slots, start, h, u, V, kit.eio)]);
+          paths.push(pts);
+        });
+      }
+      prev = homes;
+      const keys = homes.map((h) => h.join(','));
+      const goals = s.goal ? homes.map((h) => W.at([h[0] * 1.2, h[1] * 1.2, h[2] * 1.2], V)) : [];
+      return { keys: keys, paths: paths, goals: goals, hl: keys.length ? (h) => keys.indexOf(h.join(',')) >= 0 : null };
+    });
+    const c = W.cube(id + '-cube');
+    let k0 = 0, trail = '';
+    for (let k = 0; k < 4; k++) trail += '<g class="' + id + '-path"><polyline style="fill:none;stroke:' + W.HL + ';stroke-width:6;stroke-dasharray:4 14;stroke-linecap:round;stroke-linejoin:round;opacity:.55"/>' +
+      '<polyline style="fill:none;stroke:' + W.HL + ';stroke-width:9;stroke-linecap:round;stroke-linejoin:round"/>' +
+      '<circle r="22" style="fill:none;stroke:' + W.HL + ';stroke-width:6;stroke-dasharray:8 8"/><circle r="13" style="fill:' + W.HL + ';stroke:var(--ground);stroke-width:5"/></g>';
+    const caps = o.segs.map((s) => '<div class="' + id + '-cap" style="grid-area:1/1;display:flex;flex-direction:column;gap:10px"><p style="margin:0;font-size:40px;font-weight:700;line-height:1.22">' + s.cap + '</p>' +
+      (s.note ? '<p class="muted" style="margin:0;font-size:31px;line-height:1.35">' + s.note + '</p>' : '') + '</div>').join('');
+    const rows = o.segs.map((s) => {
+      const ms = W.split(s.moves || '');
+      const r = '<div class="' + id + '-row" style="grid-area:1/1;display:flex;flex-wrap:wrap;gap:12px">' + ms.map((m, j) => '<span class="key ' + id + '-tok" data-i="' + (k0 + j) + '">' + W.pretty(m) + '</span>').join('') + '</div>';
+      k0 += ms.length;
+      return r;
+    }).join('');
+    const lines = o.lines.map((l) => '<p class="sub muted" style="font-size:30px;line-height:1.35">' + l + '</p>').join('');
+    kit.stage.append(kit.h('<div class="ground"><div class="paper"></div><svg class="art" viewBox="0 0 1920 1080">' + c.markup + trail + '</svg>' +
+      '<div class="words" style="left:1020px;top:80px;width:830px;gap:14px"><p class="eyebrow">Bước ' + o.step + '</p><h2 class="line" style="font-size:64px">' + o.title + '</h2>' + lines +
+      '<div style="display:grid;margin-top:22px">' + caps + '</div><div style="display:grid;margin-top:14px">' + rows + '</div></div></div>'));
+    const all = (s) => Array.from(kit.stage.querySelectorAll(s));
+    c.bind(kit.stage.querySelector('.' + id + '-cube'));
+    const CAP = all('.' + id + '-cap'), ROW = all('.' + id + '-row'), TOK = all('.' + id + '-tok');
+    const PATH = all('.' + id + '-path').map((g) => Array.from(g.children));
+    const last = segT[segT.length - 1][0];
+    const pstr = (pts) => pts.map((q) => q[1][0].toFixed(1) + ',' + q[1][1].toFixed(1)).join(' ');
+    return {
+      end: t,
+      render(t) {
+        const r = W.play(seq, slots, t, kit.eio, start);
+        let si = 0;
+        segT.forEach((s, i) => { if (t >= s[0] - 0.3) si = i; });
+        let mi = -1;
+        slots.forEach((s, i) => { if (t >= s[0] - 0.25) mi = i; });
+        let arrow = null;
+        if (mi >= 0) {
+          const m = W.mv(seq[mi]), s = slots[mi];
+          arrow = { axis: m.axis, layer: m.layers[0], dir: Math.sign(m.q), alpha: kit.clamp01(kit.seg(t, s[0] - 0.25, s[0])) * (1 - kit.seg(t, s[1], s[1] + 0.15)) };
+        }
+        const roll = o.flipLast ? 180 * kit.eio(kit.seg(t, last + 0.3, last + 1.8)) : 0;
+        const sg = segs[si], fadeIn = si === 0 ? 1 : kit.eo(kit.seg(t, segT[si][0] - 0.3, segT[si][0] + 0.1));
+        c.render(r.state, { cx: V.cx, cy: V.cy, size: V.size, turn: r.turn, mask: o.mask, arrow: arrow, roll: roll, hl: sg.hl, hlw: 0.1 + 0.04 * Math.sin(t * 6) });
+        PATH.forEach((g, k) => {
+          const pts = sg.paths[k];
+          if (!pts && sg.goals[k] && !roll) {
+            g.forEach((e) => { e.style.opacity = 0; });
+            g[2].setAttribute('cx', sg.goals[k][0].toFixed(1)); g[2].setAttribute('cy', sg.goals[k][1].toFixed(1)); g[2].style.opacity = fadeIn;
+            return;
+          }
+          if (!pts || roll) { g.forEach((e) => { e.style.opacity = 0; }); return; }
+          const done = pts.filter((q) => q[0] <= t), cur = (done.length ? done[done.length - 1] : pts[0])[1], end = pts[pts.length - 1][1];
+          g[0].setAttribute('points', pstr(pts)); g[0].style.opacity = 0.55 * fadeIn;
+          g[1].setAttribute('points', pstr(done.length ? done : [pts[0]])); g[1].style.opacity = fadeIn;
+          g[2].setAttribute('cx', end[0].toFixed(1)); g[2].setAttribute('cy', end[1].toFixed(1)); g[2].style.opacity = fadeIn;
+          g[3].setAttribute('cx', cur[0].toFixed(1)); g[3].setAttribute('cy', cur[1].toFixed(1)); g[3].style.opacity = fadeIn;
+        });
+        CAP.forEach((el, i) => {
+          const on = i === si ? fadeIn : 0;
+          el.style.opacity = on;
+          el.style.transform = 'translateY(' + kit.lerp(14, 0, on).toFixed(1) + 'px)';
+          ROW[i].style.opacity = i === si ? 1 : 0;
+        });
+        TOK.forEach((el) => {
+          const j = +el.getAttribute('data-i'), s = slots[j], live = t >= s[0] - 0.25 && t < s[1] + 0.12;
+          el.style.opacity = live ? 1 : t >= s[1] ? 0.4 : 0.16;
+          el.style.transform = 'scale(' + (live ? 1 + 0.08 * Math.sin(Math.PI * kit.clamp01(kit.seg(t, s[0] - 0.25, s[1] + 0.12))) : 1).toFixed(3) + ')';
+        });
+      },
+    };
+  },
+});
+
+</script>
+<script>
+{
+kit.scene('mo-dau', {
+  init(kit) {
+    this.T = W.title(kit, 'mo-dau', 'Rubik 3x3 · Bài 2 · Phần 1', 'Giải tầng 1 và tầng 2', 'Bước 1 · 2 · 3 — giữ mặt trắng ở dưới', null);
+  },
+  render(t) { this.T.render(t); },
+});
+}
+</script>
+<script>
+{
+kit.scene('buoc-1', {
+  init(kit) {
+    const red = [-1, -1, 0], blue = [0, -1, -1], orange = [1, -1, 0], green = [0, -1, 1];
+    this.D = W.demo(kit, 'buoc-1', {
+      step: '1', title: 'Dấu cộng trắng', per: 0.9, flipLast: true,
+      lines: ['Không cần công thức: chỉ xoay U để căn, rồi xoay mặt đó 2 lần.'],
+      mask: (h) => W.isCenter(h) || (h[1] === -1 && W.isEdge(h)),
+      segs: [
+        { cap: 'Đây là “bông hoa”', note: '4 cạnh trắng (viền hồng) nằm quanh tâm vàng, mặt trắng hướng lên.', hold: 1.8, focus: [red, blue, orange, green] },
+        { cap: 'Nhìn màu hông của từng cạnh', note: 'Cạnh đỏ đang nằm ngay trên tâm đỏ: màu hông trùng tâm bên dưới.', hold: 1.6, focus: [red], goal: true },
+        { cap: 'Xoay mặt trái 2 lần: L2', note: 'Cạnh đỏ đi nửa vòng xuống đáy; mặt trắng giờ nằm dưới.', moves: 'L2', hold: 0.6, focus: [red], path: true },
+        { cap: 'Xoay U để căn cạnh tiếp theo', note: 'Sau U′, cạnh xanh dương nằm trên tâm xanh dương, cạnh cam nằm trên tâm cam.', moves: "U'", hold: 0.6, focus: [blue, orange], path: true },
+        { cap: 'Cạnh xanh dương: B2', note: 'Xoay mặt sau 2 lần, cạnh đi xuống đáy.', moves: 'B2', hold: 0.6, focus: [blue], path: true },
+        { cap: 'Cạnh cam: R2', note: 'Xoay mặt phải 2 lần.', moves: 'R2', hold: 0.6, focus: [orange], path: true },
+        { cap: 'Xoay U cho cạnh cuối', note: 'Cạnh xanh lá đến nằm trên tâm xanh lá ở mặt trước.', moves: "U'", hold: 0.6, focus: [green], path: true },
+        { cap: 'Cạnh xanh lá: F2', note: 'Cạnh cuối cùng xuống đáy.', moves: 'F2', hold: 0.6, focus: [green], path: true },
+        { cap: 'Lật khối lên xem đáy', note: 'Dấu cộng trắng, 4 màu hông khớp với 4 tâm. Từ đây luôn giữ mặt trắng ở DƯỚI.', hold: 2.8 },
+      ],
+    });
+  },
+  render(t) { this.D.render(t); },
+});
+}
+</script>
+<script>
+{
+kit.scene('buoc-2', {
+  init(kit) {
+    const S = "R U R' U'", corner = [1, -1, 1];
+    this.D = W.demo(kit, 'buoc-2', {
+      step: '2', title: 'Góc trắng', per: 0.7,
+      lines: ['Hoàn thành tầng 1 bằng động tác vàng R U R′ U′.'],
+      mask: (h) => h[1] === -1 || W.isCenter(h),
+      segs: [
+        { cap: 'Tìm góc có màu trắng ở tầng trên', note: 'Góc trắng–xanh lá–cam (viền hồng), mặt trắng đang hướng lên.', hold: 1.8, focus: [corner] },
+        { cap: 'Chỗ đúng: góc dưới, trước-phải', note: 'Vòng nét đứt là nơi góc cần đến: giữa tâm xanh lá và tâm cam.', hold: 1.6, focus: [corner], goal: true },
+        { cap: 'Xoay U: đưa góc lên ngay phía trên chỗ đúng', note: 'Góc đi từ sau-phải ra trước-phải, nằm ngay trên vòng đích.', moves: 'U', hold: 0.7, focus: [corner], path: true },
+        { cap: 'Động tác vàng · lần 1', note: 'Góc đi xuống rồi lại lên; mỗi lần mặt trắng xoay đi một chút.', moves: S, hold: 0.5, focus: [corner], path: true },
+        { cap: 'Lần 2', note: 'Tiếp tục lặp, đừng dừng giữa chừng.', moves: S, hold: 0.5, focus: [corner], path: true },
+        { cap: 'Lần 3', note: 'Góc vào đúng chỗ, mặt trắng nằm dưới.', moves: S, hold: 0.5, focus: [corner], path: true },
+        { cap: 'Xong một góc!', note: 'Thường cần 1, 3 hoặc 5 lần. Làm như vậy cho cả 4 góc trắng.', hold: 2.2, focus: [corner] },
+      ],
+    });
+  },
+  render(t) { this.D.render(t); },
+});
+}
+</script>
+<script>
+{
+kit.scene('buoc-3a', {
+  init(kit) {
+    const edge = [1, 0, 1];
+    this.D = W.demo(kit, 'buoc-3a', {
+      step: '3', title: 'Cạnh tầng giữa · sang phải', per: 0.7,
+      lines: ['Tầng 1 đã xong. Giờ đưa 4 cạnh vào tầng giữa.'],
+      mask: (h) => h[1] <= 0 || W.isCenter(h),
+      segs: [
+        { cap: 'Tìm cạnh tầng trên không có màu vàng', note: 'Cạnh xanh lá–cam: màu trước là xanh lá, đã trùng tâm trước.', hold: 1.6, focus: [edge] },
+        { cap: 'Màu trên là cam → cạnh cần sang phải', note: 'Chỗ đúng: tầng giữa, giữa tâm xanh lá và tâm cam.', hold: 1.6, focus: [edge], goal: true },
+        { cap: 'Nửa đầu: U R U′ R′', note: 'Mở chỗ: đưa góc trước-phải tạm ra khỏi vị trí.', moves: "U R U' R'", hold: 0.5, focus: [edge], path: true },
+        { cap: 'Nửa sau: U′ F′ U F', note: 'Đóng lại: cạnh và góc cùng về đúng chỗ.', moves: "U' F' U F", hold: 0.5, focus: [edge], path: true },
+        { cap: 'Cạnh đã vào tầng giữa bên phải!', hold: 1.4, focus: [edge] },
+      ],
+    });
+  },
+  render(t) { this.D.render(t); },
+});
+}
+</script>
+<script>
+{
+kit.scene('buoc-3b', {
+  init(kit) {
+    const edge = [-1, 0, 1];
+    this.D = W.demo(kit, 'buoc-3b', {
+      step: '3', title: 'Cạnh tầng giữa · sang trái', per: 0.7,
+      lines: ['Công thức sang trái là hình ảnh phản chiếu của công thức sang phải.'],
+      mask: (h) => h[1] <= 0 || W.isCenter(h),
+      segs: [
+        { cap: 'Màu trên là đỏ → cạnh cần sang trái', note: 'Cạnh xanh lá–đỏ; chỗ đúng ở giữa tâm xanh lá và tâm đỏ.', hold: 1.6, focus: [edge], goal: true },
+        { cap: 'Nửa đầu: U′ L′ U L', note: 'Mở chỗ ở bên trái.', moves: "U' L' U L", hold: 0.5, focus: [edge], path: true },
+        { cap: 'Nửa sau: U F U′ F′', note: 'Đóng lại: cạnh về đúng chỗ.', moves: "U F U' F'", hold: 0.5, focus: [edge], path: true },
+        { cap: 'Tầng 1 và tầng 2 đã hoàn thành!', hold: 1.4, focus: [edge] },
+      ],
+    });
+  },
+  render(t) { this.D.render(t); },
+});
+}
+</script>
+<script>
+{
+kit.scene('ket', {
+  init(kit) {
+    this.R = W.recap(kit, 'ket', 'Ghi nhớ · Bước 1–3', [
+      ['1', 'Dấu cộng trắng', 'Bông hoa → khớp tâm → xoay 2 lần'],
+      ['2', 'Góc trắng', 'R U R′ U′ × lặp'],
+      ['3', 'Cạnh tầng giữa', 'U R U′ R′ U′ F′ U F · U′ L′ U L U F U′ F′'],
+    ], (h) => h[1] <= 0 || W.isCenter(h));
+  },
+  render(t) { this.R.render(t); },
+});
+}
+</script>
+<script>
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(function () { startFilm({"scenes": [{"id": "mo-dau", "name": "Mở đầu", "dur": 2.5}, {"id": "buoc-1", "name": "Dấu cộng trắng", "dur": 16.2}, {"id": "buoc-2", "name": "Góc trắng", "dur": 17.9}, {"id": "buoc-3a", "name": "Cạnh sang phải", "dur": 12.2}, {"id": "buoc-3b", "name": "Cạnh sang trái", "dur": 10.6}, {"id": "ket", "name": "Ghi nhớ", "dur": 3.5}]}); });
+</script>
+</body>
+</html>

@@ -168,7 +168,8 @@ dongquan-net/
 ├── rubik/                     # Góc Rubik (tự đồng bộ như grammar/)
 │   ├── index.html
 │   ├── index.json             # tự sinh, không sửa tay
-│   ├── rubik-3x3.html         # bài Rubik 3x3: nhúng 2 trang A4 + 2 video
+│   ├── rubik-3x3-bai-1-ky-hieu-xoay.html   # Bài 1: 2 trang A4 + 2 video ký hiệu
+│   ├── rubik-3x3-bai-2-cac-buoc-giai.html  # Bài 2: trang A4 7 bước + 3 video
 │   └── 3x3/                   # trang A4 & video (player.js chạy lại mã cảnh gốc)
 ├── scripts/build-index.js     # Script sinh index.json
 └── .github/workflows/build-index.yml  # GitHub Actions tự chạy script trên
