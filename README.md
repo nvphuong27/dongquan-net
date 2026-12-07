@@ -68,7 +68,7 @@ thay vì đính PDF.
 > 💡 Giới hạn: GitHub chặn file lớn hơn 100MB, và repo nên giữ dưới khoảng 1GB.
 > PDF bài tập thường chỉ vài trăm KB nên hoàn toàn thoải mái.
 
-### 3c. Thêm bài học Scratch (tab "Scratch-ĐQ")
+### 3c. Thêm bài học Scratch (tab "Scratch")
 
 Thư mục `scratch/` hoạt động y hệt `grammar/`: thả file `.html` vào, GitHub Actions
 tự cập nhật `scratch/index.json`.
