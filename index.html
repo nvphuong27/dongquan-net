@@ -28,55 +28,58 @@
   </div>
 </header>
 
-<section class="hero">
-  <div class="hero-card">
-    <p class="eyebrow">English learning notebook</p>
-    <h1>Welcome to ĐÔNG QUÂN'S CORNER! 📖</h1>
-    <p class="lead">Home to the class timetable, weekly homework from teacher, self-built grammar topics, extra practice, and Rubik lessons — all in one place, looking great on iPad and desktop.</p>
+<main class="station">
+  <div class="station-intro">
+    <h1>Trạm vũ trụ của Đông Quân</h1>
+    <p>Chọn một hành tinh để bắt đầu.</p>
   </div>
-</section>
 
-<div class="module-grid">
-  <a class="module-card" href="/timetable/">
-    <div class="icon">🗓️</div>
-    <h3>Timetable</h3>
-    <p>Thời khoá biểu lớp 2/10 — sáng &amp; chiều, cả tuần.</p>
-    <span class="go">View timetable →</span>
-  </a>
+  <nav class="system" aria-label="Các mục của trang">
+    <div class="sun" aria-hidden="true">ĐQ</div>
+    <div class="orbit" style="--d:40%;--t:70s;--delay:-40.8s;--still:210deg">
+      <a class="planet p-timetable" href="/timetable/" style="--s:62px;--t:70s;--delay:-40.8s">
+        <span class="planet-ball" aria-hidden="true">🗓️</span>
+        <span class="planet-name">Timetable</span>
+      </a>
+    </div>
+    <div class="orbit" style="--d:55%;--t:95s;--delay:-87.1s;--still:330deg">
+      <a class="planet p-english" href="/english/" style="--s:70px;--t:95s;--delay:-87.1s">
+        <span class="planet-ball" aria-hidden="true">📖</span>
+        <span class="planet-name">English</span>
+      </a>
+    </div>
+    <div class="orbit" style="--d:69%;--t:120s;--delay:-31.7s;--still:95deg">
+      <a class="planet p-rubik" href="/rubik/" style="--s:60px;--t:120s;--delay:-31.7s">
+        <span class="planet-ball" aria-hidden="true">🧊</span>
+        <span class="planet-name">Rubik</span>
+      </a>
+    </div>
+    <div class="orbit" style="--d:83%;--t:150s;--delay:-66.7s;--still:160deg">
+      <a class="planet p-scratch ringed" href="/scratch/" style="--s:66px;--t:150s;--delay:-66.7s">
+        <span class="planet-ball" aria-hidden="true">🐱</span>
+        <span class="planet-name">Scratch-ĐQ</span>
+      </a>
+    </div>
+    <div class="orbit" style="--d:97%;--t:190s;--delay:-18.5s;--still:35deg">
+      <a class="planet p-stories" href="/stories/" style="--s:64px;--t:190s;--delay:-18.5s">
+        <span class="planet-ball" aria-hidden="true">🦒</span>
+        <span class="planet-name">Bach's stories</span>
+      </a>
+    </div>
+  </nav>
 
-  <a class="module-card" href="/english/">
-    <div class="icon">📖</div>
-    <h3>English</h3>
-    <p>KMH homework, grammar topics, extra practice &amp; long-term assignments.</p>
-    <span class="go">Learn English →</span>
-  </a>
-
-  <a class="module-card" href="/scratch/">
-    <div class="icon">🐱</div>
-    <h3>Scratch-ĐQ</h3>
-    <p>Học lập trình Scratch qua các trò chơi vui — từng bước có hình.</p>
-    <span class="go">Bắt đầu lập trình →</span>
-  </a>
-
-  <a class="module-card" href="/stories/">
-    <div class="icon">🦒</div>
-    <h3>Bach's stories</h3>
-    <p>Truyện tranh tương tác cho bé Bách — đoán xem ai đang trốn.</p>
-    <span class="go">Đọc truyện →</span>
-  </a>
-
-  <a class="module-card" href="/rubik/">
-    <div class="icon">🧊</div>
-    <h3>Rubik</h3>
-    <p>Học giải Rubik 3x3 — trang A4 ký hiệu và video minh hoạ.</p>
-    <span class="go">Học Rubik →</span>
-  </a>
-</div>
+  <section class="today" id="today" aria-live="polite">
+    <h2>Hôm nay con học gì</h2>
+    <p class="today-date">Đang tải thời khoá biểu…</p>
+  </section>
+</main>
 
 <footer class="site-footer">
   <a class="footer-email" href="mailto:coffee@dongquan.net">☕ coffee@dongquan.net</a>
 </footer>
 
+<script src="/timetable/timetable.js?v=2026-12-07"></script>
+<script src="/assets/js/today.js"></script>
 <script src="/assets/js/main.js"></script>
 </body>
 </html>

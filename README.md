@@ -178,4 +178,4 @@ dongquan-net/
 ```
 
 ## Ghi chú thiết kế
-Theme "vở bài tập" (notebook): giấy kem, gáy vở xoắn ở header, dấu mộc (stamp) đỏ/xanh cho trạng thái Pending/Finish. Font: Baloo 2 (tiêu đề), Work Sans (nội dung), JetBrains Mono (ngày/nhãn). Responsive: 2 cột trên iPad, 3–4 cột trên desktop.
+Theme "Trạm vũ trụ của Đông Quân": nền đêm tím than với tinh vân và sao. Trang chủ là hệ mặt trời, mỗi mục là một hành tinh có màu riêng: Timetable vàng `#FFD23F`, English xanh ngọc `#3DDBD9`, Scratch cam `#FF7A3D`, Bach's stories tím `#8C6CFF`, Rubik hồng san hô `#FF5C7A`. Màu của mục tô chấm trên menu, viền trên tờ giấy nội dung (`.sheet`) và gạch chân tiêu đề trang. Ô "Hôm nay con học gì" ở trang chủ đọc dữ liệu từ `timetable/timetable.js` (xem `assets/js/today.js`). Font: Baloo 2 (tiêu đề), Lexend (nội dung).

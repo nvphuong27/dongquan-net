@@ -3,18 +3,18 @@
    Theme: "Notebook" — vở bài tập, dấu mộc chấm bài
    ========================================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Lexend:wght@300;400;500;600;700&display=swap');
 
 :root{
   /* Color tokens */
-  --paper:        #FBF7EC;
-  --paper-line:   #E4DBC2;
+  --paper:        #EEF3FF;
+  --paper-line:   #DCE4FA;
   --card-bg:      #FFFFFF;
-  --ink:          #1F2A44;
-  --ink-soft:     #52607D;
-  --ink-faint:    #8B93A8;
-  --accent:       #F4B942;
-  --accent-dark:  #C9931F;
+  --ink:          #1C1B4D;
+  --ink-soft:     #4A4B7C;
+  --ink-faint:    #7E80A8;
+  --accent:       #FFD23F;
+  --accent-dark:  #5B44D6;
   --stamp-red:    #C1443C;
   --stamp-red-bg: #FBEAE8;
   --stamp-green:  #3F7D4F;
@@ -24,14 +24,14 @@
 
   /* Type */
   --font-display: 'Baloo 2', system-ui, sans-serif;
-  --font-body: 'Work Sans', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-body: 'Lexend', system-ui, sans-serif;
+  --font-mono: 'Lexend', system-ui, sans-serif; /* không còn dùng font máy chữ */
 
   /* Layout */
   --radius: 14px;
   --radius-sm: 8px;
-  --shadow-card: 0 2px 0 var(--paper-line), 0 8px 20px -12px rgba(31,42,68,0.25);
-  --shadow-pop: 0 12px 28px -10px rgba(31,42,68,0.35);
+  --shadow-card: 0 1px 0 var(--paper-line), 0 10px 24px -14px rgba(44, 36, 140, .35);
+  --shadow-pop: 0 14px 30px -12px rgba(44, 36, 140, .45);
   --max-width: 1120px;
 }
 
@@ -932,157 +932,334 @@ p{ margin: 0 0 1em; color: var(--ink-soft); }
 }
 
 /* =========================================================
-   Space theme — nền vũ trụ: tinh vân, sao lấp lánh, hành tinh.
-   Nội dung các trang con nằm trên "tờ giấy" .sheet nổi trên nền.
+   Trạm vũ trụ của Đông Quân
+   Nền đêm tím than + tinh vân, mỗi mục là một hành tinh có màu riêng.
+   Màu mục (--planet) tô menu, viền tờ giấy và các điểm nhấn trong trang.
    ========================================================= */
 :root{
-  --space-1: #0B1030;
-  --space-2: #160F3D;
-  --space-3: #06182F;
+  --night:   #1C1B4D;
+  --night-2: #12113A;
+  --sun:     #FFD23F;
+  --flame:   #FF7A3D;
+  --teal:    #3DDBD9;
+  --nebula:  #8C6CFF;
+  --coral:   #FF5C7A;
+  --planet:  var(--nebula);
 }
-html{ background: var(--space-1); }
+/* Màu của từng mục */
+.p-timetable, .main-nav a[href="/timetable/"]{ --planet: var(--sun); }
+.p-english,   .main-nav a[href="/english/"]{ --planet: var(--teal); }
+.p-scratch,   .main-nav a[href="/scratch/"]{ --planet: var(--flame); }
+.p-stories,   .main-nav a[href="/stories/"]{ --planet: var(--nebula); }
+.p-rubik,     .main-nav a[href="/rubik/"]{ --planet: var(--coral); }
+body:has(.main-nav a.active[href="/timetable/"]){ --planet: var(--sun); }
+body:has(.main-nav a.active[href="/english/"]){ --planet: var(--teal); }
+body:has(.main-nav a.active[href="/scratch/"]){ --planet: var(--flame); }
+body:has(.main-nav a.active[href="/stories/"]){ --planet: var(--nebula); }
+body:has(.main-nav a.active[href="/rubik/"]){ --planet: var(--coral); }
+
+html{ background: var(--night-2); }
 body{
   background: transparent;
   min-height: 100vh;
-  position: relative;
+  font-size: 16.5px;
+  line-height: 1.6;
 }
-/* Lớp 1: tinh vân + sao (cố định, không cuộn theo trang) */
 body::before{
   content: "";
   position: fixed; inset: 0;
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(1.6px 1.6px at 12% 18%, #fff 50%, transparent 100%),
-    radial-gradient(1.2px 1.2px at 27% 72%, #fff 50%, transparent 100%),
-    radial-gradient(2px 2px at 41% 33%, #FDE68A 50%, transparent 100%),
-    radial-gradient(1.2px 1.2px at 58% 86%, #fff 50%, transparent 100%),
-    radial-gradient(1.8px 1.8px at 69% 12%, #fff 50%, transparent 100%),
-    radial-gradient(1.2px 1.2px at 83% 54%, #C4B5FD 50%, transparent 100%),
-    radial-gradient(2px 2px at 93% 27%, #fff 50%, transparent 100%),
-    radial-gradient(1.4px 1.4px at 6% 91%, #fff 50%, transparent 100%),
-    radial-gradient(1.6px 1.6px at 49% 58%, #fff 50%, transparent 100%),
-    radial-gradient(1.2px 1.2px at 77% 79%, #fff 50%, transparent 100%),
-    radial-gradient(circle 24px at 5% 28%, #F8FAFC 0%, #CBD5E1 60%, #94A3B8 96%, transparent 100%),
-    radial-gradient(circle 46px at 5% 28%, rgba(226, 232, 240, .25), transparent 100%),
-    radial-gradient(ellipse 60% 45% at 12% 8%, rgba(139, 92, 246, .55), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 92% 22%, rgba(236, 72, 153, .38), transparent 70%),
-    radial-gradient(ellipse 65% 45% at 70% 100%, rgba(14, 165, 233, .40), transparent 70%),
-    radial-gradient(ellipse 45% 35% at 0% 70%, rgba(45, 212, 191, .22), transparent 70%),
-    linear-gradient(160deg, var(--space-1) 0%, var(--space-2) 50%, var(--space-3) 100%);
+    radial-gradient(ellipse 55% 40% at 8% 0%, rgba(140, 108, 255, .45), transparent 70%),
+    radial-gradient(ellipse 45% 35% at 100% 18%, rgba(255, 92, 122, .22), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 75% 100%, rgba(61, 219, 217, .20), transparent 70%),
+    linear-gradient(170deg, var(--night) 0%, var(--night-2) 70%);
 }
-/* Lớp 2: sao nhỏ lặp lại + lấp lánh */
 body::after{
   content: "";
   position: fixed; inset: 0;
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(1px 1px at 20px 30px, rgba(255,255,255,.9) 50%, transparent 100%),
-    radial-gradient(1px 1px at 140px 90px, rgba(255,255,255,.7) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 90px 160px, rgba(255,255,255,.85) 50%, transparent 100%),
-    radial-gradient(1px 1px at 200px 220px, rgba(255,255,255,.6) 50%, transparent 100%),
-    radial-gradient(1px 1px at 250px 40px, rgba(255,255,255,.75) 50%, transparent 100%);
+    radial-gradient(1px 1px at 20px 30px, rgba(255,255,255,.85) 50%, transparent 100%),
+    radial-gradient(1px 1px at 140px 90px, rgba(255,255,255,.6) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 90px 160px, rgba(255,236,170,.9) 50%, transparent 100%),
+    radial-gradient(1px 1px at 200px 220px, rgba(255,255,255,.55) 50%, transparent 100%),
+    radial-gradient(1px 1px at 250px 40px, rgba(255,255,255,.7) 50%, transparent 100%);
   background-size: 280px 260px;
-  animation: space-twinkle 5s ease-in-out infinite alternate;
 }
-@keyframes space-twinkle{ from{ opacity: .45; } to{ opacity: 1; } }
 
-/* Hành tinh có vành + mặt trăng: vẽ bằng CSS trên phần tử <html> */
-html::before, html::after{
-  content: "";
-  position: fixed;
-  z-index: -1;
-  pointer-events: none;
-  border-radius: 50%;
+/* Chữ: bỏ nhãn in hoa kiểu máy chữ */
+.eyebrow{
+  font-family: var(--font-body);
+  font-size: .95rem;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 600;
+  color: var(--accent-dark);
 }
-html::before{ /* hành tinh cam có vành, góc dưới phải */
-  width: 170px; height: 170px;
-  right: -30px; bottom: 6vh;
-  background: radial-gradient(circle at 35% 30%, #FED7AA 0%, #FB923C 38%, #C2410C 75%, #7C2D12 100%);
-  box-shadow: 0 0 60px rgba(251, 146, 60, .35);
-  animation: planet-float 9s ease-in-out infinite;
-}
-html::after{ /* vành của hành tinh */
-  width: 300px; height: 64px;
-  right: -95px; bottom: calc(6vh + 53px);
-  border: 7px solid rgba(253, 230, 138, .55);
-  border-top-color: rgba(253, 230, 138, .15);
-  transform: rotate(-18deg);
-  animation: ring-float 9s ease-in-out infinite;
-}
-@keyframes planet-float{ 0%,100%{ translate: 0 0; } 50%{ translate: 0 -14px; } }
-@keyframes ring-float{ 0%,100%{ translate: 0 0; } 50%{ translate: 0 -14px; } }
-/* Header kiểu kính mờ, nhìn xuyên thấy sao */
+.page-head .eyebrow{ display: none; } /* trùng với tiêu đề ngay dưới */
+h1, h2, h3, h4{ color: var(--ink); letter-spacing: -.005em; }
+p{ max-width: 72ch; }
+:focus-visible{ outline: 3px solid var(--sun); outline-offset: 2px; border-radius: 6px; }
+
+/* Header */
+.spiral-strip{ display: none; }
 .site-header{
-  background: rgba(9, 11, 36, .62);
+  padding-top: 0;
+  background: rgba(18, 17, 58, .72);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(196, 181, 253, .18);
+  border-bottom: 1px solid rgba(255,255,255,.08);
 }
-.spiral-strip span{
-  background: #FDE68A;
-  box-shadow: 0 0 8px rgba(253, 230, 138, .8);
-  animation: space-twinkle 2.6s ease-in-out infinite alternate;
+.header-inner{ padding: 14px 24px; }
+.brand{ letter-spacing: .02em; }
+.main-nav a{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #D5D6F5;
 }
-.spiral-strip span:nth-child(3n){ background: #C4B5FD; box-shadow: 0 0 8px rgba(196,181,253,.8); animation-delay: .8s; }
-.spiral-strip span:nth-child(3n+1){ background: #67E8F9; box-shadow: 0 0 8px rgba(103,232,249,.8); animation-delay: 1.6s; }
-.main-nav a:hover,
+.main-nav a::before{
+  content: "";
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--planet, transparent);
+  box-shadow: 0 0 10px var(--planet, transparent);
+}
+.main-nav a[href="/"]::before{ display: none; }
+.main-nav a:hover{ background: rgba(255,255,255,.08); color: #fff; }
 .main-nav a.active{
-  background: linear-gradient(135deg, rgba(139,92,246,.55), rgba(236,72,153,.45));
-  color: #fff;
+  background: var(--planet, rgba(255,255,255,.14));
+  color: var(--night);
 }
+.main-nav a.active::before{ background: var(--night); box-shadow: none; }
+.main-nav a[href="/"].active{ background: rgba(255,255,255,.14); color: #fff; }
 
-/* Tờ giấy nội dung nổi trên nền vũ trụ */
+/* Tờ giấy nội dung của trang con: viền trên mang màu hành tinh của mục */
 .sheet{
   display: block;
   max-width: calc(var(--max-width) + 48px);
-  margin: 32px auto 0;
+  margin: 28px auto 0;
   padding: 4px 0 28px;
-  background-color: var(--paper);
-  background-image: linear-gradient(var(--paper-line) 1px, transparent 1px);
-  background-size: 100% 42px;
-  border-radius: 24px;
-  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 24px 60px -20px rgba(0,0,0,.6), 0 0 80px -30px rgba(139,92,246,.6);
+  background: var(--paper);
+  border-radius: 28px;
+  border-top: 8px solid var(--planet);
+  box-shadow: 0 30px 70px -30px rgba(0,0,0,.7);
 }
-@media (max-width: 1200px){ .sheet{ margin: 24px 16px 0; } }
-@media (max-width: 600px){ .sheet{ margin: 16px 10px 0; border-radius: 16px; } }
+@media (max-width: 1200px){ .sheet{ margin: 20px 16px 0; } }
+@media (max-width: 600px){ .sheet{ margin: 12px 8px 0; border-radius: 20px; } }
+.page-head h1{
+  text-decoration: underline;
+  text-decoration-color: var(--planet);
+  text-decoration-thickness: .14em;
+  text-underline-offset: .18em;
+  text-decoration-skip-ink: none;
+}
+.back-home-link{ font-family: var(--font-body); }
 
-/* Trang chủ: chữ trực tiếp trên nền tối */
-.hero-card{
-  background: linear-gradient(135deg, #FFFFFF 0%, #FFFFFF 55%, #F5F3FF 100%);
+/* Thẻ trong trang con: bóng tím nhẹ, không nhún nhảy */
+.module-card, .item-card, .week-card{ transition: box-shadow .15s ease; }
+.module-card:hover, .item-card:hover{ transform: none; box-shadow: 0 0 0 2px var(--planet), var(--shadow-card); }
+.module-card .go, .item-card .meta, .search-count, .empty-state{ font-family: var(--font-body); }
+.item-card .arrow{ color: var(--ink-faint); }
+.btn.accent, .tt-print-btn{ color: var(--night); }
+
+/* Footer */
+.site-footer{ background: transparent; margin-top: 24px; }
+.footer-email{ color: #D5D6F5; }
+.footer-email:hover{ color: var(--sun); }
+
+/* =========================================================
+   Trang chủ: hệ mặt trời + "Hôm nay con học gì"
+   ========================================================= */
+.station{
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 36px 24px 56px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
 }
-.hero-card::after{
-  background: radial-gradient(circle at 40% 40%, #FDE68A, #F472B6 60%, #8B5CF6);
-  opacity: .35;
+.station-intro{ grid-column: 1 / -1; color: #fff; }
+.station-intro h1{
+  color: #fff;
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  line-height: 1.05;
+  margin: 0 0 .2em;
 }
-.hero-card::before{
-  content: "🚀";
+.station-intro p{ color: #C9CAF0; font-size: 1.1rem; margin: 0; }
+
+/* Hệ mặt trời */
+.system{
+  position: relative;
+  width: min(100%, 600px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  --sun-size: 25%;
+}
+.sun{
   position: absolute;
-  right: 6%; top: 18%;
-  font-size: clamp(2.4rem, 6vw, 3.6rem);
-  z-index: 1;
-  animation: deco-float 6s ease-in-out infinite;
+  left: 50%; top: 50%;
+  width: var(--sun-size); aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 38% 34%, #FFF4C2 0%, var(--sun) 45%, #FF9F1C 100%);
+  box-shadow: 0 0 40px 8px rgba(255, 210, 63, .45), 0 0 120px 30px rgba(255, 159, 28, .25);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.6rem, 4.6vw, 2.6rem);
+  color: #7A3A00;
+  z-index: 2;
 }
-@media (max-width: 700px){ .hero-card::before{ top: 10px; right: 14px; font-size: 2rem; } }
-.module-card{ border-top: 5px solid var(--card-accent, var(--accent)); }
-.module-grid > .module-card:nth-child(6n+1){ --card-accent: #8B5CF6; }
-.module-grid > .module-card:nth-child(6n+2){ --card-accent: #EC4899; }
-.module-grid > .module-card:nth-child(6n+3){ --card-accent: #0EA5E9; }
-.module-grid > .module-card:nth-child(6n+4){ --card-accent: #F59E0B; }
-.module-grid > .module-card:nth-child(6n+5){ --card-accent: #10B981; }
-.module-grid > .module-card:nth-child(6n+6){ --card-accent: #F43F5E; }
-.module-card:hover{ box-shadow: 0 16px 36px -12px rgba(0,0,0,.55), 0 0 0 2px var(--card-accent, var(--accent)); }
+.orbit{
+  position: absolute;
+  left: 50%; top: 50%;
+  width: var(--d); aspect-ratio: 1;
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+  border-radius: 50%;
+  border: 1.5px dashed rgba(201, 202, 240, .22);
+  animation: orbit-spin var(--t) linear infinite;
+  animation-delay: var(--delay);
+  pointer-events: none;
+}
+.planet{
+  position: absolute;
+  left: 50%; top: 0;
+  width: var(--s); aspect-ratio: 1;
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  pointer-events: auto;
+  animation: orbit-spin var(--t) linear infinite reverse;
+  animation-delay: var(--delay);
+  display: block;
+  text-decoration: none;
+}
+.planet-ball{
+  display: grid;
+  place-items: center;
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, color-mix(in srgb, var(--planet) 30%, #fff) 0%, var(--planet) 48%, color-mix(in srgb, var(--planet) 55%, #000) 100%);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--planet) 55%, transparent);
+  font-size: calc(var(--s) * .42);
+  line-height: 1;
+  transition: transform .2s ease;
+}
+.planet-name{
+  position: absolute;
+  left: 50%; top: calc(100% + 6px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: #fff;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: rgba(18, 17, 58, .7);
+}
+.planet:hover .planet-ball, .planet:focus-visible .planet-ball{ transform: scale(1.12); }
+.planet:hover .planet-name, .planet:focus-visible .planet-name{ background: var(--planet); color: var(--night); }
+.system:hover .orbit, .system:hover .planet,
+.system:focus-within .orbit, .system:focus-within .planet{ animation-play-state: paused; }
+.ringed .planet-ball{ position: relative; }
+.ringed .planet-ball::after{
+  content: "";
+  position: absolute;
+  left: -28%; right: -28%; top: 42%; height: 16%;
+  border-radius: 50%;
+  border: 3px solid color-mix(in srgb, var(--planet) 45%, #fff);
+  transform: rotate(-16deg);
+  pointer-events: none;
+}
+@keyframes orbit-spin{ to{ transform: rotate(360deg); } }
 
-/* Footer trên nền vũ trụ */
-.site-footer{
-  background: transparent;
-  margin-top: 28px;
+/* Hôm nay con học gì */
+.today{
+  background: var(--paper);
+  border-radius: 24px;
+  border-top: 8px solid var(--sun);
+  padding: 22px 24px 20px;
+  box-shadow: 0 30px 60px -30px rgba(0,0,0,.7);
+  align-self: center;
 }
-.footer-email{ color: #FDE68A; }
+.today h2{ font-size: 1.6rem; margin: 0; }
+.today .today-date{ margin: 0 0 14px; color: var(--ink-soft); }
+.today h3{
+  font-size: 1.05rem;
+  margin: 14px 0 6px;
+  display: flex; align-items: baseline; gap: 10px;
+}
+.today h3 small{ font-family: var(--font-body); font-weight: 400; font-size: .85rem; color: var(--ink-faint); }
+.today ol{ list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.today li{
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr);
+  align-items: baseline;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: #fff;
+}
+.today li .n{ color: var(--ink-faint); font-size: .85rem; }
+.today li .s{ font-weight: 600; }
+.today li .t{ display: block; font-size: .82rem; color: var(--ink-faint); font-weight: 400; }
+.today li.x{ background: #FFF3C4; }
+.today .today-note{ margin: 10px 0 0; font-size: .85rem; color: var(--ink-faint); }
+.today .today-link{
+  display: inline-block;
+  margin-top: 12px;
+  font-weight: 600;
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Màn hình hẹp: hệ mặt trời thành danh sách hành tinh */
+@media (max-width: 860px){
+  .station{ grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 24px; }
+  .system{ aspect-ratio: auto; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .sun, .orbit{ display: contents; }
+  .sun{ display: none; }
+  .orbit{ animation: none; border: 0; }
+  .planet{
+    position: static; margin: 0; width: auto; aspect-ratio: auto;
+    animation: none;
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px 10px 10px;
+    border-radius: 18px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.1);
+  }
+  .planet-ball{ width: 52px; height: 52px; flex: none; font-size: 1.5rem; }
+  .ringed .planet-ball::after{ border-width: 2px; left: -16%; right: -16%; }
+  .planet-name{ position: static; transform: none; background: none; padding: 0; font-size: 1.1rem; white-space: normal; }
+}
+@media (max-width: 420px){ .system{ grid-template-columns: minmax(0, 1fr); } }
+
+@media (prefers-reduced-motion: reduce){
+  .orbit, .planet{ animation: none !important; }
+  .orbit{ transform: rotate(var(--still, 0deg)); }
+  .planet{ transform: rotate(calc(-1 * var(--still, 0deg))); }
+}
 
 @media print{
   html, body{ background: #fff !important; }
-  html::before, html::after, body::before, body::after, .hero-card::before{ display: none !important; }
-  .sheet{ margin: 0; padding: 0; box-shadow: none; border-radius: 0; background: #fff; max-width: none; }
+  body::before, body::after{ display: none !important; }
+  .sheet{ margin: 0; padding: 0; box-shadow: none; border-radius: 0; border: 0; background: #fff; max-width: none; }
+  .page-head h1{ text-decoration: none; }
 }
+
+/* Bỏ chữ in hoa giãn cách ở các nhãn nhỏ (giữ lại cho con dấu chấm bài và nhãn PDF) */
+.items-table th, .tt-meta-key, .tt-day-session, .tt-today-flag, .tt-legend, .script-card .who{
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-body);
+}
+.tt-meta-key{ font-size: .8rem; }
+.tt-day-session{ font-size: .85rem; font-weight: 600; }
+.tt-today-flag{ font-size: .78rem; font-weight: 700; }
+.tt-day-list li.is-special{ border-left-color: #E5A50A; }
