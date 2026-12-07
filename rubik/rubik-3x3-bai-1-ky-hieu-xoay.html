@@ -21,6 +21,20 @@
 .rubik-frame.video { aspect-ratio: 16 / 9; background: #fff; }
 .rubik-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .rubik-actions a { font-weight: 600; }
+.a4-wrap { position: relative; max-width: 794px; margin: 0 auto; }
+.a4-zoom { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; margin: 0;
+  background: transparent; cursor: zoom-in; border-radius: 14px; }
+.a4-zoom .a4-hint { position: absolute; right: 14px; bottom: 14px; padding: 8px 14px; border-radius: 999px;
+  background: rgba(28, 27, 77, .86); color: #fff; font: 600 .9rem var(--font-body); box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.a4-zoom:hover, .a4-zoom:focus-visible { box-shadow: 0 0 0 3px var(--planet); }
+.a4-zoom:hover .a4-hint, .a4-zoom:focus-visible .a4-hint { background: var(--planet); color: #1C1B4D; }
+.a4-viewer { position: fixed; inset: 0; z-index: 200; background: #12113A; display: flex; justify-content: center; }
+.a4-viewer .a4-big { width: min(100%, 1100px); height: 100%; border: 0; background: #fff; }
+.a4-viewer .a4-close { position: absolute; top: 14px; right: 14px; z-index: 1; width: 48px; height: 48px; border: 0;
+  border-radius: 50%; background: rgba(28, 27, 77, .9); color: #fff; font-size: 1.3rem; cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.a4-viewer .a4-close:hover { background: var(--planet); color: #1C1B4D; }
+html.a4-open, html.a4-open body { overflow: hidden; }
 .rubik-next { margin-top: 32px; font-weight: 700; text-align: right; }
 </style>
 </head>
@@ -54,9 +68,11 @@
 
   <section class="rubik-block">
     <h2>1. Trang A4 — ký hiệu cơ bản</h2>
-    <p>Sáu mặt R, L, U, D, F, B và 4 quy tắc cần nhớ. Có thể in ra khổ A4.</p>
-    <iframe class="rubik-frame a4" src="/rubik/3x3/a4-ky-hieu-co-ban.html" title="Trang A4 — ký hiệu cơ bản" loading="lazy"></iframe>
-    <div class="rubik-actions"><a href="/rubik/3x3/a4-ky-hieu-co-ban.html" target="_blank" rel="noopener">↗ Mở trang A4 riêng (để in)</a></div>
+    <p>Sáu mặt R, L, U, D, F, B và 4 quy tắc cần nhớ. Bấm vào trang để phóng to toàn màn hình.</p>
+    <div class="a4-wrap">
+      <iframe class="rubik-frame a4" src="/rubik/3x3/a4-ky-hieu-co-ban.html" title="Trang A4 — ký hiệu cơ bản" loading="lazy" tabindex="-1"></iframe>
+      <button type="button" class="a4-zoom" data-src="/rubik/3x3/a4-ky-hieu-co-ban.html" data-title="Trang A4 — ký hiệu cơ bản" aria-label="Phóng to toàn màn hình: Trang A4 — ký hiệu cơ bản"><span class="a4-hint">⤢ Bấm để phóng to</span></button>
+    </div>
   </section>
   <section class="rubik-block">
     <h2>2. Video — ký hiệu cơ bản</h2>
@@ -67,8 +83,10 @@
   <section class="rubik-block">
     <h2>3. Trang A4 — ký hiệu nâng cao</h2>
     <p>Tầng giữa (M, E, S), xoay hai tầng (r, u…) và xoay cả khối (x, y, z).</p>
-    <iframe class="rubik-frame a4" src="/rubik/3x3/a4-ky-hieu-nang-cao.html" title="Trang A4 — ký hiệu nâng cao" loading="lazy"></iframe>
-    <div class="rubik-actions"><a href="/rubik/3x3/a4-ky-hieu-nang-cao.html" target="_blank" rel="noopener">↗ Mở trang A4 riêng (để in)</a></div>
+    <div class="a4-wrap">
+      <iframe class="rubik-frame a4" src="/rubik/3x3/a4-ky-hieu-nang-cao.html" title="Trang A4 — ký hiệu nâng cao" loading="lazy" tabindex="-1"></iframe>
+      <button type="button" class="a4-zoom" data-src="/rubik/3x3/a4-ky-hieu-nang-cao.html" data-title="Trang A4 — ký hiệu nâng cao" aria-label="Phóng to toàn màn hình: Trang A4 — ký hiệu nâng cao"><span class="a4-hint">⤢ Bấm để phóng to</span></button>
+    </div>
   </section>
   <section class="rubik-block">
     <h2>4. Video — ký hiệu nâng cao</h2>
@@ -83,5 +101,6 @@
 <footer class="site-footer">
   <a class="footer-email" href="mailto:coffee@dongquan.net">☕ coffee@dongquan.net</a>
 </footer>
+<script src="/rubik/3x3/a4-viewer.js"></script>
 </body>
 </html>

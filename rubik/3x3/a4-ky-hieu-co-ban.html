@@ -111,7 +111,7 @@ a{color:#52525B}a:hover{color:#111114}
 (function () {
   var p = document.getElementById('page');
   function fit() {
-    var k = Math.min(1, document.documentElement.clientWidth / 794);
+    var k = document.documentElement.clientWidth / 794; // khung nhúng nhỏ thì thu nhỏ, toàn màn hình thì phóng to
     p.style.transform = 'scale(' + k + ')';
     document.body.style.height = (1123 * k) + 'px';
   }
