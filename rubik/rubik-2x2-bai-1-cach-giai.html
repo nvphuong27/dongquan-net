@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rubik 2x2 · Bài vỡ lòng — Cách giải Rubik 2x2</title>
+<meta name="description" content="Bài vỡ lòng: giải Rubik 2x2 trong 3 bước với 3 công thức, có trang A4 và khối xoay minh hoạ.">
+<link rel="stylesheet" href="/assets/css/style.css">
+<style>
+.lesson{ max-width: 900px; margin: 0 auto; padding: 36px 24px 80px; }
+.lesson .back-link{ font-family: var(--font-mono); font-size: .85rem; color: var(--accent-dark); }
+.lesson .lead{ font-size: 1.06rem; color: var(--ink-soft); }
+.rubik-block h2{ padding-top: 8px; border-top: 2px dashed var(--paper-line); }
+@media (max-width: 600px){ .lesson{ padding: 24px 16px 60px; } }
+.rubik-block { margin: 28px 0 36px; }
+.rubik-block h2 { margin-bottom: 6px; }
+.rubik-block > p { margin-top: 0; }
+.rubik-frame { display: block; width: 100%; border: 0; border-radius: 14px; background: #fff;
+  box-shadow: 0 2px 0 rgba(0,0,0,.06), 0 8px 28px rgba(0,0,0,.10); }
+.rubik-frame.a4 { max-width: 794px; aspect-ratio: 794 / 1123; margin: 0 auto; }
+.rubik-frame.video { aspect-ratio: 16 / 9; background: #fff; }
+.rubik-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.rubik-actions a { font-weight: 600; }
+.a4-wrap { position: relative; max-width: 794px; margin: 0 auto; }
+.a4-zoom { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; margin: 0;
+  background: transparent; cursor: zoom-in; border-radius: 14px; }
+.a4-zoom .a4-hint { position: absolute; right: 14px; bottom: 14px; padding: 8px 14px; border-radius: 999px;
+  background: rgba(28, 27, 77, .86); color: #fff; font: 600 .9rem var(--font-body); box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.a4-zoom:hover, .a4-zoom:focus-visible { box-shadow: 0 0 0 3px var(--planet); }
+.a4-zoom:hover .a4-hint, .a4-zoom:focus-visible .a4-hint { background: var(--planet); color: #1C1B4D; }
+.a4-viewer { position: fixed; inset: 0; z-index: 200; background: #12113A; display: flex; justify-content: center; }
+.a4-viewer .a4-big { width: min(100%, 1100px); height: 100%; border: 0; background: #fff; }
+.a4-viewer .a4-close { position: absolute; top: 14px; right: 14px; z-index: 1; width: 48px; height: 48px; border: 0;
+  border-radius: 50%; background: rgba(28, 27, 77, .9); color: #fff; font-size: 1.3rem; cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.a4-viewer .a4-close:hover { background: var(--planet); color: #1C1B4D; }
+html.a4-open, html.a4-open body { overflow: hidden; }
+.demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 14px; }
+.demo-card { background: #fff; border-radius: 18px; padding: 16px 16px 14px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 8px; }
+.demo-card h3 { margin: 0; font-size: 1.15rem; }
+.demo-card > p { margin: 0; font-size: .92rem; }
+.cube-demo { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
+.cube-stage { display: flex; justify-content: center; gap: 6px; }
+.cube-stage figure { margin: 0; flex: 1; max-width: 220px; text-align: center; }
+.cube-stage svg { width: 100%; height: auto; display: block; }
+.cube-stage figcaption { font-size: .8rem; color: var(--ink-faint); }
+.cube-moves { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.cube-moves span { min-width: 34px; padding: 4px 8px; border-radius: 8px; background: #EEF0F7; color: var(--ink-faint); font-weight: 700; text-align: center; transition: background .15s, color .15s; }
+.cube-moves span.gap { margin-left: 10px; }
+.cube-moves span.done { background: #1C1B4D; color: #fff; }
+.cube-moves span.now { background: var(--planet); color: #1C1B4D; transform: scale(1.08); }
+.cube-ctl { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.cube-ctl button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; font: 600 .92rem var(--font-body); cursor: pointer; background: #EEF0F7; color: var(--ink); }
+.cube-ctl .cube-play { background: var(--planet); color: #1C1B4D; }
+.cube-ctl button:hover { filter: brightness(.95); }
+.rubik-next { margin-top: 32px; font-weight: 700; text-align: right; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="spiral-strip">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+  </div>
+  <div class="header-inner">
+    <a class="brand" href="/"><span class="brand-icon" aria-hidden="true">🏠</span>ĐÔNG QUÂN'S CORNER</a>
+    <nav class="main-nav">
+      <a href="/">Home</a>
+      <a href="/timetable/">Timetable</a>
+      <a href="/english/">English</a>
+      <a href="/scratch/">Scratch</a>
+      <a href="/stories/">Bach&#39;s stories</a>
+      <a href="/rubik/" class="active">Rubik</a>
+    </nav>
+  </div>
+</header>
+
+<main class="sheet">
+<div class="lesson">
+  <p class="back-link"><a href="/rubik/">← Quay lại Góc Rubik</a></p>
+  <p class="eyebrow">Rubik 2x2 · Bài vỡ lòng</p>
+  <h1>Cách giải Rubik 2x2 🎲</h1>
+  <p class="lead">Khối 2x2 chỉ có 8 góc, nên đây là khối dễ nhất để giải trọn vẹn lần đầu. Chỉ cần <strong>3 bước</strong> và <strong>3 công thức</strong>. Nếu chưa quen các chữ R, U, F…, hãy xem trước <a href="/rubik/rubik-3x3-bai-1-ky-hieu-xoay.html">Rubik 3x3 · Bài 1 — Ký hiệu xoay</a>: khối 2x2 dùng đúng các ký hiệu đó.</p>
+
+  <section class="rubik-block">
+    <h2>1. Trang A4 — 3 bước giải</h2>
+    <p>Tóm tắt cả bài trên một trang. Bấm vào trang để phóng to toàn màn hình.</p>
+    <div class="a4-wrap">
+      <iframe class="rubik-frame a4" src="/rubik/2x2/a4-cach-giai-2x2.html" title="Trang A4 — Cách giải Rubik 2x2" loading="lazy" tabindex="-1"></iframe>
+      <button type="button" class="a4-zoom" data-src="/rubik/2x2/a4-cach-giai-2x2.html" data-title="Trang A4 — Cách giải Rubik 2x2" aria-label="Phóng to toàn màn hình: Trang A4 — Cách giải Rubik 2x2"><span class="a4-hint">⤢ Bấm để phóng to</span></button>
+    </div>
+  </section>
+
+  <section class="rubik-block">
+    <h2>2. Xem khối xoay từng công thức</h2>
+    <p>Bấm <strong>▶ Xem khối xoay</strong> để xem cả công thức, hoặc <strong>Từng nước</strong> để đi chậm từng bước rồi làm theo trên khối thật. Cầm khối giống trong hình: vàng ở trên, xanh lá ở trước.</p>
+    <div class="demo-grid">
+      <article class="demo-card">
+        <h3>Bước 1 · Mặt trắng</h3>
+        <p>Góc trắng nằm ngay trên chỗ của nó (trước-phải). Lặp <b>R U R′ U′</b> 3 lần thì góc vào đúng chỗ. Chỉ các góc trắng được tô màu.</p>
+        <div class="cube-demo" data-alg="R U R' U'" data-repeat="3" data-mask="white"></div>
+      </article>
+      <article class="demo-card">
+        <h3>Bước 2 · Mặt vàng</h3>
+        <p>Trường hợp “cá”: 1 ô vàng ở góc trước-trái. Làm <b>R U R′ U R U2 R′</b> một lần là mặt trên toàn vàng.</p>
+        <div class="cube-demo" data-alg="R U R' U R U2 R'"></div>
+      </article>
+      <article class="demo-card">
+        <h3>Bước 3 · Đổi chỗ góc vàng</h3>
+        <p>“Đèn pha” màu cam nằm ở mặt sau (xem hình nhìn từ sau). Làm <b>R′ F R′ B2 R F′ R′ B2 R2</b> là khối được giải xong.</p>
+        <div class="cube-demo" data-alg="R' F R' B2 R F' R' B2 R2" data-views="front back"></div>
+      </article>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer class="site-footer">
+  <a class="footer-email" href="mailto:coffee@dongquan.net">☕ coffee@dongquan.net</a>
+</footer>
+<script src="/rubik/3x3/a4-viewer.js"></script>
+<script src="/rubik/2x2/cube-demo.js"></script>
+</body>
+</html>
