@@ -189,7 +189,7 @@
       <tfoot id="foot"></tfoot>
     </table>
   </div>
-  <p class="dq-note">Counts after-school time only. Talents are piano and chess. Play covers free play, movie time and breaks between lessons.</p>
+  <p class="dq-note">Counts after-school time only. Talents are piano and chess. Play covers free play, free time, movie time and breaks between lessons.</p>
   <div class="dq-end"></div>
 </div>
 </main>
@@ -267,6 +267,8 @@ const DAYS=[
  {k:'sat',n:'Sat',f:'Saturday',l:wkend(0)}];
 const m=s=>{const[h,mi]=s.split(':');return h*60+ +mi};
 const len=x=>x[1]?m(x[1])-m(x[0]):0;
+// any gap between two slots becomes free time
+for(const D of DAYS){const o=[];for(const x of D.l){const p=o[o.length-1];if(p&&p[1]&&m(p[1])<m(x[0]))o.push([p[1],x[0],'rest','play','Free time','',0,'Free time']);o.push(x)}D.l=o}
 const fmt=d=>{const h=d/60|0,r=d%60;return(h?h+' h':'')+(h&&r?' ':'')+(r?r+' min':'')};
 const sh=d=>{const h=d/60|0,r=d%60;return d?(h?h+'h':'')+(r?(h?String(r).padStart(2,'0'):r+'m'):''):'–'};
 const ORDER=[1,2,3,4,5,6,0];
