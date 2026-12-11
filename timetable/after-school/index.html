@@ -13,22 +13,22 @@
    COLOUR sheet #EEF3FF, ink #1C1B4D, rest yellow #FFD23F, sport coral #FF8A65, study white with indigo #5B44D6, now-line red #e5484d
    TYPE Baloo 2 for hours, titles and totals; Lexend for text
    LAYOUT page head, now band, day tabs, the day as a time grid (hour axis left), then week tally and per-day table; phone keeps the grid narrower */
-.dq{--ind:#5B44D6;--rule:#dfe4f7;--rest:#FFD23F;--sport:#FF8A65;--dark:#1C1B4D;--soft:#4A4B7C;color:var(--ink)}
+.dq{--ind:#5B44D6;--rule:#dfe4f7;--rest:#FFD23F;--sport:#FF8A65;--talent:#3DDBD9;--dark:#1C1B4D;--soft:#4A4B7C;color:var(--ink)}
 .dq *{min-width:0}
 .dq svg{--paper:#fff}
 .dq-w{max-width:var(--max-width);margin:0 auto;padding-inline:24px}
 .dq p{max-width:none;margin:0;color:inherit}
 .dq h2{font-size:clamp(26px,3.4vw,34px);line-height:1.1;margin:36px 0 6px}
 .dq-now{background:#fff;background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px)}
-.dq-now.rest{background:var(--rest)}.dq-now.sport{background:var(--sport)}
-.dq-now.rest,.dq-now.sport{background-image:none}
+.dq-now.rest{background:var(--rest)}.dq-now.sport{background:var(--sport)}.dq-now.talent{background:var(--talent)}
+.dq-now.rest,.dq-now.sport,.dq-now.talent{background-image:none}
 .dq-ni{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:center;gap:24px;padding-block:22px}
 .dq-lab{font-weight:600;color:var(--soft)!important}
 .dq-big{font-family:var(--font-display);font-size:clamp(34px,5.4vw,52px);line-height:1.05;letter-spacing:-.02em;margin:4px 0 8px!important;font-weight:800;text-wrap:balance}
 .dq-rg{font-size:18px}
 .dq-bar{height:10px;border-radius:6px;background:rgba(28,27,77,.12);margin:14px 0 16px;max-width:420px;overflow:hidden}
 .dq-bar i{display:block;height:100%;background:var(--ind);border-radius:6px}
-.dq-now.rest .dq-bar i,.dq-now.sport .dq-bar i{background:var(--dark)}
+.dq-now.rest .dq-bar i,.dq-now.sport .dq-bar i,.dq-now.talent .dq-bar i{background:var(--dark)}
 .dq-nx{color:var(--soft)!important}
 .dq-sc{height:clamp(190px,24vw,250px)}
 .dq-sc svg{width:100%;height:100%}
@@ -40,7 +40,7 @@
 .dq-st{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px}
 .dq-st .study{background:var(--ind);opacity:.55}
 .dq-tab[aria-selected=true] .dq-st .study{background:#fff;opacity:.7}
-.dq-st .rest{background:var(--rest)}.dq-st .sport{background:var(--sport)}
+.dq-st .rest{background:var(--rest)}.dq-st .talent{background:var(--talent)}.dq-st .sport{background:var(--sport)}
 .dq-key{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--soft)!important;font-size:14px;padding-block:6px 4px}
 .dq-key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px;background:var(--c)}
 /* time grid: 1 minute = --k px */
@@ -51,12 +51,12 @@
 .hl{position:absolute;left:0;right:0;border-top:1px dashed #c9d0ee}
 .ev{position:absolute;left:0;right:0;display:flex;align-items:center;gap:14px;padding:8px 16px 8px 10px;border-radius:14px;overflow:hidden}
 .ev.study{background:#fff;background-image:repeating-linear-gradient(transparent 0 23px,var(--rule) 23px 24px);box-shadow:inset 0 0 0 1px var(--rule)}
-.ev.rest{background:var(--rest)}.ev.sport{background:var(--sport)}
+.ev.rest{background:var(--rest)}.ev.talent{background:var(--talent)}.ev.sport{background:var(--sport)}
 .ev .ic{flex:none;width:72px;height:72px}
 .ev .tx{min-width:0}
 .ev .t{font-family:var(--font-display);font-size:22px;font-weight:700;line-height:1.15}
 .ev .s{font-size:15px;color:var(--soft)!important;margin-top:2px!important}
-.ev.rest .s,.ev.sport .s{color:#3b3a6a!important}
+.ev.rest .s,.ev.sport .s,.ev.talent .s{color:#3b3a6a!important}
 .ev.sm .ic{width:44px;height:44px}
 .ev.sm .t{font-size:18px}
 .ev.sm .x{display:none}
@@ -74,10 +74,10 @@
 .nl::before{content:"";position:absolute;left:0;top:-6px;width:10px;height:10px;border-radius:50%;background:#e5484d}
 .dq-note{color:var(--soft)!important;font-size:14px;margin-top:14px!important}
 .dq-lead{font-size:17px;color:var(--soft)!important;max-width:62ch!important}
-.dq-tal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.dq-tal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
 .dq-pn{border-radius:18px;padding:18px 18px 20px}
 .dq-pn.study{background:#fff;box-shadow:inset 0 0 0 1px var(--rule)}
-.dq-pn.sport{background:var(--sport)}.dq-pn.rest{background:var(--rest)}
+.dq-pn.sport{background:var(--sport)}.dq-pn.talent{background:var(--talent)}.dq-pn.rest{background:var(--rest)}
 .dq-pn h3{font-size:20px;margin:0;color:var(--dark)}
 .dq-tot{font-family:var(--font-display);font-size:clamp(38px,4.6vw,50px);font-weight:800;line-height:1;letter-spacing:-.02em;margin:6px 0 4px!important;white-space:nowrap}
 .dq-pd{font-size:14px;color:#3b3a6a!important;margin-bottom:14px!important}
@@ -121,7 +121,8 @@
 .swing{animation:swing 1.6s ease-in-out infinite alternate}
 @keyframes swing{from{transform:rotate(-14deg)}to{transform:rotate(10deg)}}
 @media(prefers-reduced-motion:reduce){.a{animation:none!important}}
-@media(max-width:900px){.dq-tal{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.dq-tal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.dq-tal{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:720px){.dq-tabs{gap:6px}.dq-tab{padding:8px 6px;font-size:15px}.dq-tab .td{display:none}}
 @media(max-width:600px){.dq-w{padding-inline:16px}.dq-ni{grid-template-columns:minmax(0,1fr);gap:4px}.dq-sc{order:-1;height:160px}.cal{gap:8px}.ax{width:2.9em}.hr{font-size:15px}.ev{gap:10px;padding:6px 10px 6px 8px}.ev .ic{width:52px;height:52px}.ev .t{font-size:18px}.ev .s{font-size:14px}.ev.sm .ic{width:36px;height:36px}.ev.sm .t{font-size:16px}.ev.xs .s{display:none}.dq th,.dq td{padding:8px 6px;font-size:13px}}
 </style>
@@ -172,7 +173,7 @@
 
 <div class="dq-w">
   <div class="dq-tabs" role="tablist" aria-label="Pick a day" id="tabs"></div>
-  <p class="dq-key"><span style="--c:var(--ind)">Study</span><span style="--c:var(--sport)">Sports</span><span style="--c:var(--rest)">Play, rest, meals, sleep</span></p>
+  <p class="dq-key"><span style="--c:var(--ind)">Study</span><span style="--c:var(--talent)">Talents</span><span style="--c:var(--sport)">Sports</span><span style="--c:var(--rest)">Play, rest, meals, sleep</span></p>
   <h2 id="dayT"></h2>
   <div class="cal" id="cal"><div class="ax" id="ax"></div><div class="col" id="col"></div></div>
   <p class="dq-note">Each slot is as tall as it lasts. Slots in italics marked “suggested” are times the parents added and can change.</p>
@@ -183,12 +184,12 @@
 
   <div class="dq-tw">
     <table>
-      <thead><tr><th>Day</th><th><i style="--c:var(--ind)"></i>Study</th><th><i style="--c:var(--sport)"></i>Sports</th><th><i style="--c:var(--rest)"></i>Play</th></tr></thead>
+      <thead><tr><th>Day</th><th><i style="--c:var(--ind)"></i>Study</th><th><i style="--c:var(--talent)"></i>Talents</th><th><i style="--c:var(--sport)"></i>Sports</th><th><i style="--c:var(--rest)"></i>Play</th></tr></thead>
       <tbody id="days"></tbody>
       <tfoot id="foot"></tfoot>
     </table>
   </div>
-  <p class="dq-note">Counts after-school time only. Play covers free play, movie time and breaks between lessons.</p>
+  <p class="dq-note">Counts after-school time only. Talents are piano and chess. Play covers free play, movie time and breaks between lessons.</p>
   <div class="dq-end"></div>
 </div>
 </main>
@@ -233,7 +234,7 @@ const mwf=(a,b)=>[
  ['20:40','21:10','study',...b],SL];
 const tt=[
  ['17:00','17:30','sport','bike','Sports','Cycling, jump rope, pull-up bar',0,'Outdoor sports'],
- ['17:30','18:00','study','piano','Piano lesson','',0,'Piano'],
+ ['17:30','18:00','talent','piano','Piano lesson','',0,'Piano'],
  ['18:00','18:30','rest','bath','Shower & rest','',1],
  ['18:30','19:30','rest','eat','Dinner','Family dinner'],
  ['19:30','20:00','study','en','Online English','Live online class',0,'English'],
@@ -250,7 +251,7 @@ const wkend=sun=>[
   :[['07:00','08:30','rest','eat','Breakfast','Wake up at 7'],
     ['08:30','11:00','rest','play','Free play','',0,'Free play'],
     ['11:00','15:00','rest','sleep','Lunch & nap','']]),
- ['15:00','16:30','study','chess','Chess class','',0,'Chess'],
+ ['15:00','16:30','talent','chess','Chess class','',0,'Chess'],
  ['16:30','18:00','sport','bike','Sports','Outdoor exercise',0,'Outdoor sports'],
  ['18:00','19:30','rest','eat','Shower & dinner','',1],
  sun?['20:00','20:45','study','en','English','Evening review',1,'English']:['19:30','21:00','rest','movie','Movie time','Family movie',1,'Movie time'],
@@ -269,7 +270,7 @@ const len=x=>x[1]?m(x[1])-m(x[0]):0;
 const fmt=d=>{const h=d/60|0,r=d%60;return(h?h+' h':'')+(h&&r?' ':'')+(r?r+' min':'')};
 const sh=d=>{const h=d/60|0,r=d%60;return d?(h?h+'h':'')+(r?(h?String(r).padStart(2,'0'):r+'m'):''):'–'};
 const ORDER=[1,2,3,4,5,6,0];
-const GROUP={study:'study',sport:'sport',rest:'play'};
+const GROUP={study:'study',talent:'talent',sport:'sport',rest:'play'};
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 let sel=new Date().getDay();
@@ -306,19 +307,19 @@ function renderCal(){
   +(today&&t>=s0&&t<s1?`<i class="nl" style="top:${px(t-s0)}" title="Now"></i>`:'');
 }
 function renderStats(){
- const tot={study:{},sport:{},play:{}},per=[];
- for(const i of ORDER){const r={study:0,sport:0,play:0};
+ const tot={study:{},talent:{},sport:{},play:{}},per=[];
+ for(const i of ORDER){const r={study:0,talent:0,sport:0,play:0};
   for(const x of DAYS[i].l){const d=len(x),g=GROUP[x[2]],n=x[7];if(!d||!n)continue;r[g]+=d;tot[g][n]=(tot[g][n]||0)+d}
   per.push([i,r])}
  const sum=g=>Object.values(tot[g]).reduce((a,b)=>a+b,0);
- const S=sum('study'),P=sum('sport'),C=sum('play');
+ const S=sum('study'),A=sum('talent'),P=sum('sport'),C=sum('play');
  const top=Object.entries(tot.study).sort((a,b)=>b[1]-a[1])[0][0];
- $('lead').textContent=`After school each week, Quân spends ${fmt(S)} studying, ${fmt(P)} on sports and ${fmt(C)} playing. ${top} gets the most study time.`;
- $('tally').innerHTML=[['study','Study','study',S],['sport','Sports','sport',P],['play','Play','rest',C]].map(([g,h,cls,T])=>{const rows=Object.entries(tot[g]).sort((a,b)=>b[1]-a[1]),mx=rows[0][1];
+ $('lead').textContent=`After school each week, Quân spends ${fmt(S)} studying, ${fmt(A)} on talent classes, ${fmt(P)} on sports and ${fmt(C)} playing. ${top} gets the most study time.`;
+ $('tally').innerHTML=[['study','Study','study',S],['talent','Talents','talent',A],['sport','Sports','sport',P],['play','Play','rest',C]].map(([g,h,cls,T])=>{const rows=Object.entries(tot[g]).sort((a,b)=>b[1]-a[1]),mx=rows[0][1];
   return`<div class="dq-pn ${cls}"><h3>${h}</h3><p class="dq-tot">${sh(T)}</p><p class="dq-pd">a week · about ${fmt(Math.round(T/7))} a day</p><div class="dq-rows">${rows.map(([n,d])=>`<span>${n}</span><span class="b"><i style="width:${d/mx*100}%"></i></span><span class="v">${sh(d)}</span>`).join('')}</div></div>`}).join('');
  const today=new Date().getDay();
- $('days').innerHTML=per.map(([i,r])=>`<tr class="${i===today?'today':''}"><td>${DAYS[i].f}</td><td>${sh(r.study)}</td><td>${sh(r.sport)}</td><td>${sh(r.play)}</td></tr>`).join('');
- $('foot').innerHTML=`<tr><td>Whole week</td><td>${sh(S)}</td><td>${sh(P)}</td><td>${sh(C)}</td></tr>`;
+ $('days').innerHTML=per.map(([i,r])=>`<tr class="${i===today?'today':''}"><td>${DAYS[i].f}</td><td>${sh(r.study)}</td><td>${sh(r.talent)}</td><td>${sh(r.sport)}</td><td>${sh(r.play)}</td></tr>`).join('');
+ $('foot').innerHTML=`<tr><td>Whole week</td><td>${sh(S)}</td><td>${sh(A)}</td><td>${sh(P)}</td><td>${sh(C)}</td></tr>`;
 }
 function pick(i,focus){sel=i;try{history.replaceState(null,'','#'+DAYS[i].k)}catch(e){}renderTabs();renderCal();if(focus)$('tab-'+DAYS[i].k).focus()}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.dq-tab');if(b)pick(+b.dataset.i)});
