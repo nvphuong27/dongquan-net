@@ -260,7 +260,7 @@ const VN=['vn','Vietnamese','Reading, writing, spelling',0,'Vietnamese'],MA=['ma
 const DAYS=[
  {k:'sun',n:'Sun',f:'Sunday',l:wkend(1)},
  {k:'mon',n:'Mon',f:'Monday',l:mwf(VN,MA)},
- {k:'tue',n:'Tue',f:'Tuesday',l:tt},
+ {k:'tue',n:'Tue',f:'Tuesday',l:tt.map(x=>x[3]==='scratch'?[x[0],x[1],'study','vn','Reading time','Reading a book',0,'Reading']:x)},
  {k:'wed',n:'Wed',f:'Wednesday',l:mwf(['en','English','Part 1',0,'English'],['en','English','Part 2',0,'English'])},
  {k:'thu',n:'Thu',f:'Thursday',l:tt},
  {k:'fri',n:'Fri',f:'Friday',l:mwf([...MA.slice(0,3),1,'Math'],[...VN.slice(0,3),1,'Vietnamese'])},
