@@ -1263,3 +1263,9 @@ p{ max-width: 72ch; }
 .tt-day-session{ font-size: .85rem; font-weight: 600; }
 .tt-today-flag{ font-size: .78rem; font-weight: 700; }
 .tt-day-list li.is-special{ border-left-color: #E5A50A; }
+
+/* Chuyển giữa thời khoá biểu ở trường và sau giờ học */
+.tt-switch{ display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+.tt-switch a{ font-weight: 600; padding: 8px 16px; min-height: 40px; display: inline-flex; align-items: center; border-radius: 999px; background: #fff; color: var(--ink); }
+.tt-switch a:hover{ text-decoration: underline; }
+.tt-switch a[aria-current]{ background: var(--ink); color: #fff; }
