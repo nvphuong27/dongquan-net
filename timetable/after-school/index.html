@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>After school — ĐÔNG QUÂN'S CORNER</title>
+<meta name="description" content="Đông Quân's after-school timetable, Monday to Sunday, with weekly totals for each subject, sports and play">
+<link rel="stylesheet" href="/assets/css/style.css?v=2026-12-11-switch">
+<style>
+/* VOICE everyday, for a 7-year-old and his parents: study calm, rest playful
+   IDEA a family meeting calendar from the station logbook: each slot is as tall as it lasts; study slots are ruled notebook paper, rest and sport are bright fields with moving pictures
+   PICTURE the "right now" band drawing the current activity large; the week tally as three coloured panels
+   COLOUR sheet #EEF3FF, ink #1C1B4D, rest yellow #FFD23F, sport coral #FF8A65, study white with indigo #5B44D6, now-line red #e5484d
+   TYPE Baloo 2 for hours, titles and totals; Lexend for text
+   LAYOUT page head, now band, day tabs, the day as a time grid (hour axis left), then week tally and per-day table; phone keeps the grid narrower */
+.dq{--ind:#5B44D6;--rule:#dfe4f7;--rest:#FFD23F;--sport:#FF8A65;--dark:#1C1B4D;--soft:#4A4B7C;color:var(--ink)}
+.dq *{min-width:0}
+.dq svg{--paper:#fff}
+.dq-w{max-width:var(--max-width);margin:0 auto;padding-inline:24px}
+.dq p{max-width:none;margin:0;color:inherit}
+.dq h2{font-size:clamp(26px,3.4vw,34px);line-height:1.1;margin:36px 0 6px}
+.dq-now{background:#fff;background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px)}
+.dq-now.rest{background:var(--rest)}.dq-now.sport{background:var(--sport)}
+.dq-now.rest,.dq-now.sport{background-image:none}
+.dq-ni{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:center;gap:24px;padding-block:22px}
+.dq-lab{font-weight:600;color:var(--soft)!important}
+.dq-big{font-family:var(--font-display);font-size:clamp(34px,5.4vw,52px);line-height:1.05;letter-spacing:-.02em;margin:4px 0 8px!important;font-weight:800;text-wrap:balance}
+.dq-rg{font-size:18px}
+.dq-bar{height:10px;border-radius:6px;background:rgba(28,27,77,.12);margin:14px 0 16px;max-width:420px;overflow:hidden}
+.dq-bar i{display:block;height:100%;background:var(--ind);border-radius:6px}
+.dq-now.rest .dq-bar i,.dq-now.sport .dq-bar i{background:var(--dark)}
+.dq-nx{color:var(--soft)!important}
+.dq-sc{height:clamp(190px,24vw,250px)}
+.dq-sc svg{width:100%;height:100%}
+.dq-tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding-block:24px 8px}
+.dq-tab{font:600 16px/1.2 var(--font-body);color:var(--ink);background:#fff;border:2px solid transparent;border-radius:14px;padding:10px 8px;min-height:64px;cursor:pointer;text-align:left;display:grid;gap:8px}
+.dq-tab:hover{border-color:rgba(91,68,214,.4)}
+.dq-tab[aria-selected=true]{background:var(--ink);color:#fff}
+.dq-tab .td{font-size:13px;font-weight:500;opacity:.75}
+.dq-st{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px}
+.dq-st .study{background:var(--ind);opacity:.55}
+.dq-tab[aria-selected=true] .dq-st .study{background:#fff;opacity:.7}
+.dq-st .rest{background:var(--rest)}.dq-st .sport{background:var(--sport)}
+.dq-key{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--soft)!important;font-size:14px;padding-block:6px 4px}
+.dq-key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px;background:var(--c)}
+/* time grid: 1 minute = --k px */
+.cal{--k:2.4px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px;margin-top:20px}
+.ax,.col{position:relative}
+.ax{width:3.4em}
+.hr{position:absolute;right:0;transform:translateY(-.62em);font-family:var(--font-display);font-size:18px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--soft)}
+.hl{position:absolute;left:0;right:0;border-top:1px dashed #c9d0ee}
+.ev{position:absolute;left:0;right:0;display:flex;align-items:center;gap:14px;padding:8px 16px 8px 10px;border-radius:14px;overflow:hidden}
+.ev.study{background:#fff;background-image:repeating-linear-gradient(transparent 0 23px,var(--rule) 23px 24px);box-shadow:inset 0 0 0 1px var(--rule)}
+.ev.rest{background:var(--rest)}.ev.sport{background:var(--sport)}
+.ev .ic{flex:none;width:72px;height:72px}
+.ev .tx{min-width:0}
+.ev .t{font-family:var(--font-display);font-size:22px;font-weight:700;line-height:1.15}
+.ev .s{font-size:15px;color:var(--soft)!important;margin-top:2px!important}
+.ev.rest .s,.ev.sport .s{color:#3b3a6a!important}
+.ev.sm .ic{width:44px;height:44px}
+.ev.sm .t{font-size:18px}
+.ev.sm .x{display:none}
+.ev.xs{padding:2px 12px 2px 8px;gap:10px;border-radius:10px}
+.ev.xs .ic{width:26px;height:26px}
+.ev.xs .tx{display:flex;align-items:baseline;gap:10px;white-space:nowrap;overflow:hidden}
+.ev.xs .t{font-size:16px}
+.ev.xs .s{font-size:13px;margin:0!important}
+.ev.xs .x{display:none}
+.sug .t{font-style:italic}
+.sug .t::after{content:" · suggested";font-style:normal;font-size:13px;font-family:var(--font-body);font-weight:500}
+.ev.on{outline:3px solid var(--ink);outline-offset:2px;z-index:1}
+.ev.done{opacity:.55}
+.nl{position:absolute;left:-10px;right:0;height:0;border-top:2px solid #e5484d;z-index:2;pointer-events:none}
+.nl::before{content:"";position:absolute;left:0;top:-6px;width:10px;height:10px;border-radius:50%;background:#e5484d}
+.dq-note{color:var(--soft)!important;font-size:14px;margin-top:14px!important}
+.dq-lead{font-size:17px;color:var(--soft)!important;max-width:62ch!important}
+.dq-tal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.dq-pn{border-radius:18px;padding:18px 18px 20px}
+.dq-pn.study{background:#fff;box-shadow:inset 0 0 0 1px var(--rule)}
+.dq-pn.sport{background:var(--sport)}.dq-pn.rest{background:var(--rest)}
+.dq-pn h3{font-size:20px;margin:0;color:var(--dark)}
+.dq-tot{font-family:var(--font-display);font-size:clamp(38px,4.6vw,50px);font-weight:800;line-height:1;letter-spacing:-.02em;margin:6px 0 4px!important;white-space:nowrap}
+.dq-pd{font-size:14px;color:#3b3a6a!important;margin-bottom:14px!important}
+.dq-rows{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:8px 10px;align-items:center;font-size:15px}
+.dq-rows .b{height:12px;border-radius:6px;background:rgba(28,27,77,.1);overflow:hidden}
+.dq-rows .b i{display:block;height:100%;border-radius:6px;background:var(--dark)}
+.dq-pn.study .dq-rows .b i{background:var(--ind)}
+.dq-rows .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;text-align:right}
+.dq-tw{overflow-x:auto;margin:18px 0 8px;background:#fff;border-radius:16px;box-shadow:inset 0 0 0 1px var(--rule)}
+.dq table{width:100%;border-collapse:collapse;font-size:15px}
+.dq th,.dq td{padding:10px 14px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dq th:first-child,.dq td:first-child{text-align:left}
+.dq thead th{font-weight:600;color:var(--soft);border-bottom:2px solid var(--rule)}
+.dq tbody tr+tr td{border-top:1px solid var(--rule)}
+.dq tbody tr.today td{background:#fff8d6;font-weight:600}
+.dq tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+.dq th i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.dq-end{height:12px}
+/* motion: only rest and sport pictures */
+.a{transform-box:fill-box;transform-origin:center}
+.bob{animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(3px) rotate(-7deg)}50%{transform:translateY(-6px) rotate(7deg)}}
+.tw{animation:tw 1.4s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.15;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+.steam{animation:steam 2.4s ease-in infinite}
+@keyframes steam{0%{transform:translateY(8px);opacity:0}40%{opacity:1}100%{transform:translateY(-12px);opacity:0}}
+.zz{animation:zz 3s ease-out infinite}
+@keyframes zz{0%{transform:translate(0,8px) scale(.5);opacity:0}30%{opacity:1}100%{transform:translate(12px,-20px) scale(1.15);opacity:0}}
+.bounce{animation:bounce .55s cubic-bezier(.45,0,.9,.6) infinite alternate}
+@keyframes bounce{0%{transform:translateY(-30px)}85%{transform:translateY(0) scale(1,1)}100%{transform:translateY(2px) scale(1.18,.82)}}
+.shad{animation:shad .55s cubic-bezier(.45,0,.9,.6) infinite alternate}
+@keyframes shad{0%{transform:scale(.45);opacity:.25}100%{transform:scale(1);opacity:.5}}
+.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pop{animation:pop 1.3s ease-out infinite}
+@keyframes pop{0%{transform:translateY(10px) scale(.4);opacity:0}25%{opacity:1}70%{transform:translateY(-20px) scale(1)}100%{transform:translateY(-14px);opacity:0}}
+.rise{animation:rise 2.6s ease-in infinite}
+@keyframes rise{0%{transform:translateY(16px);opacity:0}30%{opacity:.9}100%{transform:translateY(-26px);opacity:0}}
+.fly{animation:fly 1.6s ease-in-out infinite alternate}
+@keyframes fly{0%{transform:translate(0,0) rotate(-30deg)}50%{transform:translate(-22px,-26px) rotate(0)}100%{transform:translate(-44px,0) rotate(30deg)}}
+.swing{animation:swing 1.6s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-14deg)}to{transform:rotate(10deg)}}
+@media(prefers-reduced-motion:reduce){.a{animation:none!important}}
+@media(max-width:900px){.dq-tal{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.dq-tabs{gap:6px}.dq-tab{padding:8px 6px;font-size:15px}.dq-tab .td{display:none}}
+@media(max-width:600px){.dq-w{padding-inline:16px}.dq-ni{grid-template-columns:minmax(0,1fr);gap:4px}.dq-sc{order:-1;height:160px}.cal{gap:8px}.ax{width:2.9em}.hr{font-size:15px}.ev{gap:10px;padding:6px 10px 6px 8px}.ev .ic{width:52px;height:52px}.ev .t{font-size:18px}.ev .s{font-size:14px}.ev.sm .ic{width:36px;height:36px}.ev.sm .t{font-size:16px}.ev.xs .s{display:none}.dq th,.dq td{padding:8px 6px;font-size:13px}}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="spiral-strip">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+  </div>
+  <div class="header-inner">
+    <a class="brand" href="/"><span class="brand-icon" aria-hidden="true">🏠</span>ĐÔNG QUÂN'S CORNER</a>
+    <nav class="main-nav">
+      <a href="/">Home</a>
+      <a href="/timetable/" class="active">Timetable</a>
+      <a href="/english/">English</a>
+      <a href="/scratch/">Scratch</a>
+      <a href="/stories/">Bach&#39;s stories</a>
+      <a href="/rubik/">Rubik</a>
+    </nav>
+  </div>
+</header>
+
+<main class="sheet dq">
+<div class="page-head">
+  <a class="back-home-link" href="/">← Home</a>
+  <h1>After-school timetable</h1>
+  <nav class="tt-switch" aria-label="Timetables">
+    <a href="/timetable/">At school</a>
+    <a href="/timetable/after-school/" aria-current="page">After school</a>
+  </nav>
+</div>
+
+<section class="dq-now" id="now" aria-live="polite">
+  <div class="dq-w dq-ni">
+    <div>
+      <p class="dq-lab">Right now · <span id="clock"></span></p>
+      <p class="dq-big" id="nTitle"></p>
+      <p class="dq-rg"><span id="nRange"></span> <b id="nLeft"></b></p>
+      <div class="dq-bar" id="nBar"><i id="nFill"></i></div>
+      <p class="dq-nx" id="nNext"></p>
+    </div>
+    <div class="dq-sc" id="nScene" aria-hidden="true"></div>
+  </div>
+</section>
+
+<div class="dq-w">
+  <div class="dq-tabs" role="tablist" aria-label="Pick a day" id="tabs"></div>
+  <p class="dq-key"><span style="--c:var(--ind)">Study</span><span style="--c:var(--sport)">Sports</span><span style="--c:var(--rest)">Play, rest, meals, sleep</span></p>
+  <h2 id="dayT"></h2>
+  <div class="cal" id="cal"><div class="ax" id="ax"></div><div class="col" id="col"></div></div>
+  <p class="dq-note">Each slot is as tall as it lasts. Slots in italics marked “suggested” are times the parents added and can change.</p>
+
+  <h2>Quân’s week</h2>
+  <p class="dq-lead" id="lead"></p>
+  <div class="dq-tal" id="tally"></div>
+
+  <div class="dq-tw">
+    <table>
+      <thead><tr><th>Day</th><th><i style="--c:var(--ind)"></i>Study</th><th><i style="--c:var(--sport)"></i>Sports</th><th><i style="--c:var(--rest)"></i>Play</th></tr></thead>
+      <tbody id="days"></tbody>
+      <tfoot id="foot"></tfoot>
+    </table>
+  </div>
+  <p class="dq-note">Counts after-school time only. Play covers free play, movie time and breaks between lessons.</p>
+  <div class="dq-end"></div>
+</div>
+</main>
+
+<footer class="site-footer">
+  <a class="footer-email" href="mailto:coffee@dongquan.net">☕ coffee@dongquan.net</a>
+</footer>
+
+<script>
+{
+const K='#1C1B4D',I='#5B44D6',W='#fff';
+const st=(x,y,d)=>`<path class="a tw" style="animation-delay:${d}s" d="M${x} ${y-5}l1.6 3.4 3.4 1.6-3.4 1.6-1.6 3.4-1.6-3.4-3.4-1.6 3.4-1.6z" fill="${K}"/>`;
+const ICON={
+float:()=>st(16,22,0)+st(84,30,-.7)+st(78,80,-.3)+`<g class="a bob"><rect x="32" y="46" width="36" height="30" rx="9" fill="#c9cdee" stroke="${K}" stroke-width="3"/><path d="M38 60 26 52M62 60l12-10" stroke="${K}" stroke-width="7" stroke-linecap="round"/><path d="M38 60 26 52M62 60l12-10" stroke="${W}" stroke-width="3" stroke-linecap="round"/><rect x="38" y="48" width="24" height="32" rx="10" fill="${W}" stroke="${K}" stroke-width="3"/><path d="M44 80v8M56 80v8" stroke="${K}" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="34" r="17" fill="${W}" stroke="${K}" stroke-width="3"/><ellipse cx="53" cy="34" rx="11" ry="8.5" fill="${I}"/><ellipse cx="49" cy="31" rx="3.5" ry="2" fill="${W}" opacity=".8"/><circle cx="50" cy="62" r="3" fill="#FF8A65"/></g>`,
+eat:()=>[0,-.8,-1.6].map((d,i)=>`<path class="a steam" style="animation-delay:${d}s" d="M${36+i*14} 36q-5-6 0-11q5-6 0-11" stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('')+`<path d="M60 10 84 40M68 8l20 30" stroke="#8a5a2b" stroke-width="3.5" stroke-linecap="round"/><path d="M26 50q24-16 48 0z" fill="${W}" stroke="${K}" stroke-width="3"/><path d="M16 50h68a34 30 0 0 1-68 0z" fill="#FF8A65" stroke="${K}" stroke-width="3"/><path d="M24 60h52" stroke="${W}" stroke-width="3" stroke-dasharray="6 5"/><rect x="38" y="78" width="24" height="7" rx="3" fill="${K}"/>`,
+sleep:()=>`<path d="M54 18a30 30 0 1 0 26 44 24 24 0 1 1-26-44z" fill="${W}" stroke="${K}" stroke-width="3"/><circle cx="40" cy="48" r="3" fill="${K}" opacity=".25"/><circle cx="50" cy="68" r="4" fill="${K}" opacity=".2"/>`+[0,-1,-2].map((d,i)=>`<text class="a zz" style="animation-delay:${d}s" x="${66+i*4}" y="${36-i*4}" font-family="Baloo 2" font-weight="800" font-size="${14+i*3}" fill="${K}">z</text>`).join('')+`<rect x="74" y="64" width="16" height="24" rx="3" fill="${W}" stroke="${K}" stroke-width="3"/><rect x="76.5" y="72" width="11" height="13" fill="#dfe6ff"/>`,
+play:()=>`<ellipse class="a shad" cx="50" cy="88" rx="20" ry="4" fill="${K}"/><g class="a bounce"><circle cx="50" cy="62" r="22" fill="#FF8A65" stroke="${K}" stroke-width="3"/><path d="M30 56q20 12 40 0M50 40q-10 22 0 44" stroke="${W}" stroke-width="4" fill="none"/></g>`+st(18,24,0)+st(82,20,-.6),
+movie:()=>[0,-.4,-.8,-1.1].map((d,i)=>`<circle class="a pop" style="animation-delay:${d}s" cx="${36+i*9}" cy="30" r="6" fill="${W}" stroke="${K}" stroke-width="2.5"/>`).join('')+`<circle cx="38" cy="38" r="7" fill="${W}" stroke="${K}" stroke-width="2.5"/><circle cx="50" cy="35" r="8" fill="${W}" stroke="${K}" stroke-width="2.5"/><circle cx="62" cy="38" r="7" fill="${W}" stroke="${K}" stroke-width="2.5"/><path d="M28 42h44l-6 46H34z" fill="${W}" stroke="${K}" stroke-width="3"/><path d="M38 42l2 46M50 42v46M62 42l-2 46" stroke="#e5484d" stroke-width="5"/><path d="M28 42h44l-6 46H34z" fill="none" stroke="${K}" stroke-width="3"/>`,
+bath:()=>`<path d="M20 20h30v8" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M38 28h24l-4 8H42z" fill="${W}" stroke="${K}" stroke-width="3"/>`+[0,-.6,-1.2,-1.8,-.3].map((d,i)=>`<circle class="a rise" style="animation-delay:${d}s" cx="${30+i*11}" cy="72" r="${4+i%3*2}" fill="${W}" stroke="${K}" stroke-width="2.5"/>`).join('')+`<path d="M14 80h72" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`,
+badminton:()=>`<g class="a swing" style="transform-origin:30% 90%"><ellipse cx="34" cy="38" rx="16" ry="20" fill="${W}" stroke="${K}" stroke-width="3.5"/><path d="M26 24v28M34 19v38M42 24v28M20 32h28M19 40h30M21 48h26" stroke="${K}" stroke-width="1.2" opacity=".6"/><path d="M34 58v28" stroke="${K}" stroke-width="5" stroke-linecap="round"/></g><g class="a fly"><path d="M74 36l14-10 4 14z" fill="${W}" stroke="${K}" stroke-width="2.5"/><circle cx="74" cy="38" r="5" fill="#e5484d" stroke="${K}" stroke-width="2.5"/></g>`,
+bike:()=>[26,74].map(x=>`<g class="a spin"><circle cx="${x}" cy="66" r="17" fill="none" stroke="${K}" stroke-width="4"/><path d="M${x-17} 66h34M${x} 49v34M${x-12} 54l24 24M${x+12} 54l-24 24" stroke="${K}" stroke-width="1.5"/></g>`).join('')+`<path d="M26 66l20-26h26l2 26M46 40l4 26h24M72 40l-6-10M60 30h12M42 34h10" stroke="${W}" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 66l20-26h26l2 26M46 40l4 26h24M72 40l-6-10M60 30h12M42 34h10" stroke="${K}" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+vn:()=>`<path d="M50 28q-16-8-36-4v54q20-4 36 4q16-8 36-4V24q-20-4-36 4z" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/><path d="M50 28v54" stroke="var(--ink)" stroke-width="3"/><text x="32" y="58" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="var(--ind)">Aa</text><path d="M58 44h20M58 54h20M58 64h14" stroke="var(--ind)" stroke-width="3" stroke-linecap="round"/>`,
+math:()=>`<rect x="16" y="16" width="68" height="68" rx="12" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/><path d="M50 16v68M16 50h68" stroke="var(--ink)" stroke-width="2" opacity=".35"/><path d="M33 25v16M25 33h16M59 33h16M27 61l12 12M39 61 27 73M59 63h16M59 71h16" stroke="var(--ind)" stroke-width="4" stroke-linecap="round"/>`,
+en:()=>`<path d="M18 22h64a6 6 0 0 1 6 6v34a6 6 0 0 1-6 6H44l-14 12V68H18a6 6 0 0 1-6-6V28a6 6 0 0 1 6-6z" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/><text x="50" y="54" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="22" fill="var(--ind)">ABC</text>`,
+scratch:()=>`<path d="M14 32h12l4 5h10l4-5h40v22H44l-4 5H30l-4-5H14z" fill="var(--ind)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><path d="M14 58h12l4 5h10l4-5h28v20H14z" fill="var(--paper)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><path d="M22 43h22M22 68h30" stroke="var(--paper)" stroke-width="3" stroke-linecap="round"/><path d="M22 68h30" stroke="var(--ind)" stroke-width="3" stroke-linecap="round"/>`,
+rubik:()=>`<rect x="18" y="18" width="64" height="64" rx="8" fill="var(--ink)"/>`+[...Array(9)].map((_,i)=>`<rect x="${22+i%3*20}" y="${22+(i/3|0)*20}" width="16" height="16" rx="3" fill="${['#FFD23F','#fff','#FF8A65','#5B44D6','#FFD23F','#4cc38a','#fff','#e5484d','#FFD23F'][i]}"/>`).join(''),
+chess:()=>`<circle cx="50" cy="26" r="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/><path d="M40 40h20l-4 6 8 28H36l8-28z" fill="var(--paper)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><rect x="28" y="74" width="44" height="10" rx="3" fill="var(--ind)" stroke="var(--ink)" stroke-width="3"/>`,
+hw:()=>`<rect x="18" y="14" width="50" height="70" rx="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/><path d="M28 32h30M28 44h30M28 56h20" stroke="var(--ind)" stroke-width="3" stroke-linecap="round"/><path d="M84 30 58 74l-4 10 8-7 26-44z" fill="#FFD23F" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>`,
+school:()=>`<rect x="24" y="30" width="52" height="56" rx="12" fill="var(--ind)" stroke="var(--ink)" stroke-width="3"/><path d="M38 30v-6a12 12 0 0 1 24 0v6" fill="none" stroke="var(--ink)" stroke-width="3"/><rect x="34" y="56" width="32" height="20" rx="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>`
+};
+
+// [start, end, kind, picture, title, note, suggested?, group]
+// end null = bedtime (drawn as a short slot, not counted)
+const SL=['21:10',null,'rest','sleep','Milk & bedtime','Brush teeth, say good night'];
+const BRK=(a,b,n,ic,s)=>[a,b,'rest',ic,`${n}-minute break`,s,0,'Breaks'];
+const mwf=(a,b)=>[
+ ['17:00','18:30','sport','badminton','Badminton','Badminton class',0,'Badminton'],
+ ['18:30','20:00','rest','eat','Dinner & rest','Shower, dinner, quiet time'],
+ ['20:00','20:30','study',...a],
+ BRK('20:30','20:40',10,'float','Drink water, stretch'),
+ ['20:40','21:10','study',...b],SL];
+const tt=[
+ ['17:00','18:00','sport','bike','Sports','Cycling, jump rope, pull-up bar',0,'Outdoor sports'],
+ ['18:00','18:30','rest','bath','Shower & rest','',1],
+ ['18:30','19:30','rest','eat','Dinner','Family dinner'],
+ ['19:30','20:00','study','en','Online English','Live online class',0,'English'],
+ BRK('20:00','20:15',15,'float','Drink water, rest the eyes'),
+ ['20:15','20:45','study','scratch','Scratch','Block coding',0,'Scratch'],
+ BRK('20:45','20:55',10,'play','Loosen up'),
+ ['20:55','21:10','study','rubik','Rubik’s cube','Algorithms and timed solves',0,'Rubik’s cube'],SL];
+const wkend=sun=>[
+ ...(sun?[['09:00','10:30','study','hw','English homework','',0,'English'],
+   ['10:30','11:30','rest','play','Free play','',0,'Free play'],
+   ['11:30','12:30','rest','eat','Lunch','',1],
+   ['12:30','14:30','rest','sleep','Nap','',1]]
+  :[['08:00','15:00','rest','play','Free play','All morning and lunchtime',1,'Free play']]),
+ ['15:00','16:30','study','chess','Chess class','',0,'Chess'],
+ ['16:30','18:00','sport','bike','Sports','Outdoor exercise',0,'Outdoor sports'],
+ ['18:00','19:30','rest','eat','Shower & dinner','',1],
+ sun?['20:00','20:45','study','en','English','Evening review',1,'English']:['19:30','21:00','rest','movie','Movie time','Family movie',1,'Movie time'],
+ SL];
+const VN=['vn','Vietnamese','Reading, writing, spelling',0,'Vietnamese'],MA=['math','Math','Practice problems',0,'Math'];
+const DAYS=[
+ {k:'sun',n:'Sun',f:'Sunday',l:wkend(1)},
+ {k:'mon',n:'Mon',f:'Monday',l:mwf(VN,MA)},
+ {k:'tue',n:'Tue',f:'Tuesday',l:tt},
+ {k:'wed',n:'Wed',f:'Wednesday',l:mwf(['en','English','Part 1',0,'English'],['en','English','Part 2',0,'English'])},
+ {k:'thu',n:'Thu',f:'Thursday',l:tt},
+ {k:'fri',n:'Fri',f:'Friday',l:mwf([...MA.slice(0,3),1,'Math'],[...VN.slice(0,3),1,'Vietnamese'])},
+ {k:'sat',n:'Sat',f:'Saturday',l:wkend(0)}];
+const m=s=>{const[h,mi]=s.split(':');return h*60+ +mi};
+const len=x=>x[1]?m(x[1])-m(x[0]):0;
+const fmt=d=>{const h=d/60|0,r=d%60;return(h?h+' h':'')+(h&&r?' ':'')+(r?r+' min':'')};
+const sh=d=>{const h=d/60|0,r=d%60;return d?(h?h+'h':'')+(r?(h?String(r).padStart(2,'0'):r+'m'):''):'–'};
+const ORDER=[1,2,3,4,5,6,0];
+const GROUP={study:'study',sport:'sport',rest:'play'};
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+let sel=new Date().getDay();
+function status(){const d=new Date(),day=d.getDay(),t=d.getHours()*60+d.getMinutes(),L=DAYS[day].l;
+ return{d,day,t,L,cur:L.find(x=>x[1]&&m(x[0])<=t&&t<m(x[1])),nx:L.find(x=>m(x[0])>t)}}
+function renderNow(){
+ const{d,day,t,cur,nx,L}=status();let kind,icon,title,range='',left='',pct=null;
+ $('clock').textContent=`${DAYS[day].f}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+ if(cur){[,,kind,icon,title]=cur;range=`${cur[0]} – ${cur[1]}`;left=`· ${m(cur[1])-t} min left`;pct=(t-m(cur[0]))/len(cur)*100}
+ else if(t>=m('21:10')||t<m('06:00')){kind='rest';icon='sleep';title='Time for bed';range='Sleep well'}
+ else if(day>=1&&day<=5&&t<m(L[0][0])){kind='study';icon='school';title='At school';range='See you after school'}
+ else{kind='rest';icon='play';title='Free play';range=nx?`Until ${nx[0]}`:''}
+ $('now').className='dq-now '+kind;
+ $('nTitle').textContent=title;$('nRange').textContent=range;$('nLeft').textContent=left;
+ $('nBar').hidden=pct==null;if(pct!=null)$('nFill').style.width=pct+'%';
+ $('nNext').innerHTML=nx?`Next: <b>${nx[4]}</b> at ${nx[0]}`:'';
+ const sc=$('nScene');if(sc.dataset.k!==icon){sc.dataset.k=icon;sc.innerHTML=`<svg viewBox="0 0 100 100">${ICON[icon]()}</svg>`}
+}
+function renderTabs(){const today=new Date().getDay();
+ $('tabs').innerHTML=ORDER.map(i=>{const D=DAYS[i],L=D.l.filter(x=>x[1]);
+  return`<button class="dq-tab" role="tab" id="tab-${D.k}" aria-selected="${i===sel}" tabindex="${i===sel?0:-1}" data-i="${i}"><span>${D.n}<br><span class="td">${D.f}${i===today?' · today':''}</span></span><span class="dq-st">${L.map(x=>`<span class="${x[2]}" style="flex:${len(x)}"></span>`).join('')}</span></button>`}).join('')}
+function renderCal(){
+ const D=DAYS[sel],{day,t}=status(),today=sel===day,L=D.l;
+ const s0=Math.floor(m(L[0][0])/60)*60,s1=m(SL[0])+25,px=n=>`calc(var(--k) * ${n})`;
+ $('dayT').textContent=D.f+(today?' (today)':'');
+ $('ax').style.height=$('col').style.height=px(s1-s0);
+ let hrs='',lines='';for(let h=s0;h<s1;h+=60){hrs+=`<span class="hr" style="top:${px(h-s0)}">${pad(h/60)}:00</span>`;lines+=`<i class="hl" style="top:${px(h-s0)}"></i>`}
+ $('ax').innerHTML=hrs;
+ $('col').innerHTML=lines+L.map(x=>{const[a,b,kind,icon,title,note,sug]=x,dur=b?len(x):25;
+  const sz=dur<=20||!b?'xs':dur<45?'sm':'';
+  const on=today&&b&&m(a)<=t&&t<m(b),done=today&&b&&t>=m(b);
+  const time=b?`${a} – ${b} · ${fmt(dur)}`:a;
+  return`<div class="ev ${kind} ${sz}${sug?' sug':''}${on?' on':''}${done?' done':''}" style="top:calc(${px(m(a)-s0)} + 1px);height:calc(${px(dur)} - 3px)"><svg viewBox="0 0 100 100" class="ic" aria-hidden="true">${ICON[icon]()}</svg><div class="tx"><p class="t">${title}</p><p class="s">${time}<span class="x">${note?' · '+note:''}</span></p></div></div>`}).join('')
+  +(today&&t>=s0&&t<s1?`<i class="nl" style="top:${px(t-s0)}" title="Now"></i>`:'');
+}
+function renderStats(){
+ const tot={study:{},sport:{},play:{}},per=[];
+ for(const i of ORDER){const r={study:0,sport:0,play:0};
+  for(const x of DAYS[i].l){const d=len(x),g=GROUP[x[2]],n=x[7];if(!d||!n)continue;r[g]+=d;tot[g][n]=(tot[g][n]||0)+d}
+  per.push([i,r])}
+ const sum=g=>Object.values(tot[g]).reduce((a,b)=>a+b,0);
+ const S=sum('study'),P=sum('sport'),C=sum('play');
+ const top=Object.entries(tot.study).sort((a,b)=>b[1]-a[1])[0][0];
+ $('lead').textContent=`After school each week, Quân spends ${fmt(S)} studying, ${fmt(P)} on sports and ${fmt(C)} playing. ${top} gets the most study time.`;
+ $('tally').innerHTML=[['study','Study','study',S],['sport','Sports','sport',P],['play','Play','rest',C]].map(([g,h,cls,T])=>{const rows=Object.entries(tot[g]).sort((a,b)=>b[1]-a[1]),mx=rows[0][1];
+  return`<div class="dq-pn ${cls}"><h3>${h}</h3><p class="dq-tot">${sh(T)}</p><p class="dq-pd">a week · about ${fmt(Math.round(T/7))} a day</p><div class="dq-rows">${rows.map(([n,d])=>`<span>${n}</span><span class="b"><i style="width:${d/mx*100}%"></i></span><span class="v">${sh(d)}</span>`).join('')}</div></div>`}).join('');
+ const today=new Date().getDay();
+ $('days').innerHTML=per.map(([i,r])=>`<tr class="${i===today?'today':''}"><td>${DAYS[i].f}</td><td>${sh(r.study)}</td><td>${sh(r.sport)}</td><td>${sh(r.play)}</td></tr>`).join('');
+ $('foot').innerHTML=`<tr><td>Whole week</td><td>${sh(S)}</td><td>${sh(P)}</td><td>${sh(C)}</td></tr>`;
+}
+function pick(i,focus){sel=i;try{history.replaceState(null,'','#'+DAYS[i].k)}catch(e){}renderTabs();renderCal();if(focus)$('tab-'+DAYS[i].k).focus()}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.dq-tab');if(b)pick(+b.dataset.i)});
+$('tabs').addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(!k)return;e.preventDefault();pick(ORDER[(ORDER.indexOf(sel)+k+7)%7],true)});
+const fromHash=()=>{const i=DAYS.findIndex(D=>'#'+D.k===location.hash);if(i>=0)sel=i};
+window.addEventListener('hashchange',()=>{fromHash();renderTabs();renderCal()});
+fromHash();renderNow();renderTabs();renderCal();renderStats();
+setInterval(()=>{renderNow();renderCal()},30000);
+}
+</script>
+</body>
+</html>
