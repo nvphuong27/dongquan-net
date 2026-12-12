@@ -13,14 +13,14 @@
    COLOUR sheet #EEF3FF, ink #1C1B4D, rest green #c4faa0, sport coral #FF8A65, study white with indigo #5B44D6, now-line red #e5484d
    TYPE Baloo 2 for hours, titles and totals; Lexend for text
    LAYOUT page head, now band, day tabs, the day as a time grid (hour axis left), then week tally and per-day table; phone keeps the grid narrower */
-.dq{--ind:#5B44D6;--rule:#dfe4f7;--rest:#c4faa0;--sport:#FF8A65;--talent:#3DDBD9;--dark:#1C1B4D;--soft:#4A4B7C;color:var(--ink)}
+.dq{--ind:#5B44D6;--rule:#dfe4f7;--rest:#c4faa0;--sport:#FF8A65;--talent:#3DDBD9;--core:#fff47a;--dark:#1C1B4D;--soft:#4A4B7C;color:var(--ink)}
 .dq *{min-width:0}
 .dq svg{--paper:#fff}
 .dq-w{max-width:var(--max-width);margin:0 auto;padding-inline:24px}
 .dq p{max-width:none;margin:0;color:inherit}
 .dq h2{font-size:clamp(26px,3.4vw,34px);line-height:1.1;margin:36px 0 6px}
 .dq-now{background:#fff;background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px)}
-.dq-now.rest{background:var(--rest)}.dq-now.sport{background:var(--sport)}.dq-now.talent{background:var(--talent)}
+.dq-now.core{background-color:var(--core)}.dq-now.rest{background:var(--rest)}.dq-now.sport{background:var(--sport)}.dq-now.talent{background:var(--talent)}
 .dq-now.rest,.dq-now.sport,.dq-now.talent{background-image:none}
 .dq-ni{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:center;gap:24px;padding-block:22px}
 .dq-lab{font-weight:600;color:var(--soft)!important}
@@ -40,7 +40,7 @@
 .dq-st{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px}
 .dq-st .study{background:var(--ind);opacity:.55}
 .dq-tab[aria-selected=true] .dq-st .study{background:#fff;opacity:.7}
-.dq-st .rest{background:var(--rest)}.dq-st .talent{background:var(--talent)}.dq-st .sport{background:var(--sport)}
+.dq-st .study.core{background:#e6d800;opacity:1}.dq-st .rest{background:var(--rest)}.dq-st .talent{background:var(--talent)}.dq-st .sport{background:var(--sport)}
 .dq-key{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--soft)!important;font-size:14px;padding-block:6px 4px}
 .dq-key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px;background:var(--c)}
 /* time grid: 1 minute = --k px */
@@ -51,6 +51,7 @@
 .hl{position:absolute;left:0;right:0;border-top:1px dashed #c9d0ee}
 .ev{position:absolute;left:0;right:0;display:flex;align-items:center;gap:14px;padding:8px 16px 8px 10px;border-radius:14px;overflow:hidden}
 .ev.study{background:#fff;background-image:repeating-linear-gradient(transparent 0 23px,var(--rule) 23px 24px);box-shadow:inset 0 0 0 1px var(--rule)}
+.ev.study.core{background-color:var(--core)}
 .ev.rest{background:var(--rest)}.ev.talent{background:var(--talent)}.ev.sport{background:var(--sport)}
 .ev .ic{flex:none;width:72px;height:72px}
 .ev .tx{min-width:0}
@@ -173,7 +174,7 @@
 
 <div class="dq-w">
   <div class="dq-tabs" role="tablist" aria-label="Pick a day" id="tabs"></div>
-  <p class="dq-key"><span style="--c:var(--ind)">Study</span><span style="--c:var(--talent)">Talents</span><span style="--c:var(--sport)">Sports</span><span style="--c:var(--rest)">Play, rest, meals, sleep</span></p>
+  <p class="dq-key"><span style="--c:var(--core)">English, Math, Vietnamese</span><span style="--c:var(--ind)">Other study</span><span style="--c:var(--talent)">Talents</span><span style="--c:var(--sport)">Sports</span><span style="--c:var(--rest)">Play, rest, meals, sleep</span></p>
   <h2 id="dayT"></h2>
   <div class="cal" id="cal"><div class="ax" id="ax"></div><div class="col" id="col"></div></div>
   <p class="dq-note">Each slot is as tall as it lasts. Slots in italics marked “suggested” are times the parents added and can change.</p>
@@ -274,6 +275,7 @@ for(const D of DAYS){const o=[];for(const x of D.l){const p=o[o.length-1];if(p&&
 const fmt=d=>{const h=d/60|0,r=d%60;return(h?h+' h':'')+(h&&r?' ':'')+(r?r+' min':'')};
 const sh=d=>{const h=d/60|0,r=d%60;return d?(h?h+'h':'')+(r?(h?String(r).padStart(2,'0'):r+'m'):''):'–'};
 const ORDER=[1,2,3,4,5,6,0];
+const CORE=x=>['English','Math','Vietnamese'].includes(x[7])?' core':'';
 const GROUP={study:'study',talent:'talent',sport:'sport',rest:'play'};
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -283,7 +285,7 @@ function status(){const d=new Date(),day=d.getDay(),t=d.getHours()*60+d.getMinut
 function renderNow(){
  const{d,day,t,cur,nx,L}=status();let kind,icon,title,range='',left='',pct=null;
  $('clock').textContent=`${DAYS[day].f}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
- if(cur){[,,kind,icon,title]=cur;range=`${cur[0]} – ${cur[1]}`;left=`· ${m(cur[1])-t} min left`;pct=(t-m(cur[0]))/len(cur)*100}
+ if(cur){[,,kind,icon,title]=cur;kind+=CORE(cur);range=`${cur[0]} – ${cur[1]}`;left=`· ${m(cur[1])-t} min left`;pct=(t-m(cur[0]))/len(cur)*100}
  else if(t>=m('21:10')||t<m('06:00')){kind='rest';icon='sleep';title='Time for bed';range='Sleep well'}
  else if(day>=1&&day<=5&&t<m(L[0][0])){kind='study';icon='school';title='At school';range='See you after school'}
  else{kind='rest';icon='play';title='Free play';range=nx?`Until ${nx[0]}`:''}
@@ -295,7 +297,7 @@ function renderNow(){
 }
 function renderTabs(){const today=new Date().getDay();
  $('tabs').innerHTML=ORDER.map(i=>{const D=DAYS[i],L=D.l.filter(x=>x[1]);
-  return`<button class="dq-tab" role="tab" id="tab-${D.k}" aria-selected="${i===sel}" tabindex="${i===sel?0:-1}" data-i="${i}"><span>${D.n}<br><span class="td">${D.f}${i===today?' · today':''}</span></span><span class="dq-st">${L.map(x=>`<span class="${x[2]}" style="flex:${len(x)}"></span>`).join('')}</span></button>`}).join('')}
+  return`<button class="dq-tab" role="tab" id="tab-${D.k}" aria-selected="${i===sel}" tabindex="${i===sel?0:-1}" data-i="${i}"><span>${D.n}<br><span class="td">${D.f}${i===today?' · today':''}</span></span><span class="dq-st">${L.map(x=>`<span class="${x[2]}${CORE(x)}" style="flex:${len(x)}"></span>`).join('')}</span></button>`}).join('')}
 function renderCal(){
  const D=DAYS[sel],{day,t}=status(),today=sel===day,L=D.l;
  const s0=Math.floor(m(L[0][0])/60)*60,s1=m(SL[0])+25,px=n=>`calc(var(--k) * ${n})`;
@@ -307,7 +309,7 @@ function renderCal(){
   const sz=dur<=20||!b?'xs':dur<45?'sm':'';
   const on=today&&b&&m(a)<=t&&t<m(b),done=today&&b&&t>=m(b);
   const time=b?`${a} – ${b} · ${fmt(dur)}`:a;
-  return`<div class="ev ${kind} ${sz}${sug?' sug':''}${on?' on':''}${done?' done':''}" style="top:calc(${px(m(a)-s0)} + 1px);height:calc(${px(dur)} - 3px)"><svg viewBox="0 0 100 100" class="ic" aria-hidden="true">${ICON[icon]()}</svg><div class="tx"><p class="t">${title}</p><p class="s">${time}<span class="x">${note?' · '+note:''}</span></p></div></div>`}).join('')
+  return`<div class="ev ${kind}${CORE(x)} ${sz}${sug?' sug':''}${on?' on':''}${done?' done':''}" style="top:calc(${px(m(a)-s0)} + 1px);height:calc(${px(dur)} - 3px)"><svg viewBox="0 0 100 100" class="ic" aria-hidden="true">${ICON[icon]()}</svg><div class="tx"><p class="t">${title}</p><p class="s">${time}<span class="x">${note?' · '+note:''}</span></p></div></div>`}).join('')
   +(today&&t>=s0&&t<s1?`<i class="nl" style="top:${px(t-s0)}" title="Now"></i>`:'');
 }
 function renderStats(){
