@@ -2,8 +2,8 @@
    Dec-2026 · setlist 2 đêm nhạc (18h – 22h)
    songs = bài cho ca sĩ hát; GUITAR = các bài hòa tấu cùng guitar (cả 2 đêm).
    Mỗi bài: t = tên bài, k = tông (keynote), a = ca sĩ (tuỳ chọn),
-            sheet = đường dẫn tới sheet nhạc (tuỳ chọn).
-   Thêm sheet: bỏ file vào /dec-2026/sheets/ rồi điền sheet: '/dec-2026/sheets/ten-file.pdf'.
+            sheet = các trang sheet nhạc (tuỳ chọn), ví dụ ['/dec-2026/sheets/bai-1.png', '/dec-2026/sheets/bai-2.png'].
+   Thêm sheet: bỏ file vào /dec-2026/sheets/ rồi điền đường dẫn vào sheet.
    ========================================================= */
 
 /* Hòa tấu cùng guitar: cùng một danh sách cho cả 2 đêm */
@@ -72,7 +72,7 @@ const SETLISTS = {
       { t: "Can't Help Falling in Love",       k: 'C' },
       { t: '...Baby One More Time',            k: 'Cm' },
       { t: 'Quando, Quando, Quando',           k: 'F' },
-      { t: 'Paroles, Paroles, Paroles',        k: 'Fm' },
+      { t: 'Paroles, Paroles, Paroles',        k: 'Fm', sheet: '/dec-2026/sheets/paroles-paroles.png' },
       { t: 'Let It Be',                        k: 'D' },
       { t: 'Imagine',                          k: 'E' },
       { t: 'Yesterday',                        k: 'G' },
@@ -121,6 +121,37 @@ const SETLISTS = {
     return n !== '' && norm(song.t + ' ' + (song.a || '')).includes(n);
   }
 
+  // xem sheet: các trang xếp dọc, cuộn để đọc; đóng bằng ✕ hoặc Esc
+  let viewer = null;
+  function closeSheet(){
+    if (!viewer) return;
+    viewer.remove(); viewer = null;
+    document.documentElement.classList.remove('sl-open');
+  }
+  function openSheet(song, pages){
+    closeSheet();
+    viewer = el('div', 'sl-viewer');
+    viewer.setAttribute('role', 'dialog');
+    viewer.setAttribute('aria-label', 'Sheet ' + song.t);
+    const bar = el('div', 'sl-viewer-bar');
+    bar.appendChild(el('span', 'sl-viewer-title', song.t + (song.k ? ' · ' + song.k : '')));
+    const x = el('button', 'sl-viewer-close', '✕');
+    x.type = 'button'; x.setAttribute('aria-label', 'Đóng');
+    x.addEventListener('click', closeSheet);
+    bar.appendChild(x);
+    viewer.appendChild(bar);
+    const pagesBox = el('div', 'sl-viewer-pages');
+    pages.forEach((src, i) => {
+      const img = el('img');
+      img.src = src; img.alt = song.t + ' — trang ' + (i + 1) + '/' + pages.length;
+      pagesBox.appendChild(img);
+    });
+    viewer.appendChild(pagesBox);
+    document.body.appendChild(viewer);
+    document.documentElement.classList.add('sl-open');
+    x.focus();
+  }
+
   function row(song, i){
     const li = el('li', 'sl-row');
     li.appendChild(el('span', 'sl-no', String(i + 1)));
@@ -130,9 +161,11 @@ const SETLISTS = {
     li.appendChild(body);
     li.appendChild(el('span', 'sl-key' + (song.k ? '' : ' is-empty'), song.k || 'chưa có tông'));
     if (song.sheet){
-      const a = el('a', 'sl-sheet', '📄 Sheet');
-      a.href = song.sheet; a.target = '_blank'; a.rel = 'noopener';
-      li.appendChild(a);
+      const pages = [].concat(song.sheet);
+      const b = el('button', 'sl-sheet', '📄 Sheet' + (pages.length > 1 ? ' · ' + pages.length + ' trang' : ''));
+      b.type = 'button';
+      b.addEventListener('click', () => openSheet(song, pages));
+      li.appendChild(b);
     } else {
       li.appendChild(el('span', 'sl-sheet is-empty', 'Chưa có sheet'));
     }
@@ -214,7 +247,8 @@ const SETLISTS = {
   if (q0) input.value = q0;
   input.addEventListener('input', render);
   document.addEventListener('keydown', e => {
-    if (e.key === '/' && document.activeElement !== input){ e.preventDefault(); input.focus(); }
+    if (e.key === '/' && !viewer && document.activeElement !== input){ e.preventDefault(); input.focus(); }
+    if (e.key === 'Escape' && viewer){ closeSheet(); return; }
     if (e.key === 'Escape' && document.activeElement === input){ input.value = ''; render(); }
   });
   render();
