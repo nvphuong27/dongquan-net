@@ -47,6 +47,39 @@ html.a4-open, html.a4-open body { overflow: hidden; }
 .a4-nav button:hover:not(:disabled) { background: var(--planet); color: #1C1B4D; }
 .a4-nav button:disabled { opacity: .35; cursor: default; }
 .a4-count { min-width: 3.5em; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cfop-more { margin-top: 44px; }
+.cfop-more h2 { padding-top: 18px; border-top: 2px dashed var(--paper-line); }
+.cfop-more h3 { margin: 22px 0 8px; }
+.cfop-more ol, .cfop-more ul { padding-left: 22px; }
+.cfop-more li { margin: 6px 0; }
+.alg { font-weight: 600; white-space: nowrap; background: var(--paper); border-radius: 6px; padding: 1px 6px; }
+.look-table { width: 100%; border-collapse: collapse; margin: 10px 0 6px; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-card); }
+.look-table th, .look-table td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--paper-line); }
+.look-table th { background: var(--paper); font-size: .9rem; }
+.look-table tr:last-child td { border-bottom: 0; }
+.tip { background: #FDF2D6; border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 16px; margin: 14px 0; }
+.tip p { margin: 0; max-width: none; }
+.tr-pick { display: grid; gap: 10px; margin: 14px 0 18px; }
+.tr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tr-group { border: 0; background: none; padding: 6px 4px; font: 700 .9rem var(--font-body); color: var(--ink); cursor: pointer; min-width: 190px; text-align: left; }
+.tr-group:hover { text-decoration: underline; }
+.tr-pill { border: 1.5px solid var(--paper-line); background: #fff; color: var(--ink-faint); border-radius: 999px; padding: 6px 12px; min-height: 36px; font: 600 .88rem var(--font-body); cursor: pointer; }
+.tr-pill[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.tr-card { background: #fff; border-radius: 14px; box-shadow: var(--shadow-card); padding: 20px 22px; }
+.tr-lab { margin: 0; font-size: .9rem; color: var(--ink-faint); max-width: none; }
+.tr-scr { margin: 8px 0 16px; font-family: var(--font-display); font-weight: 700; font-size: clamp(22px, 3.6vw, 32px); line-height: 1.35; word-spacing: .25em; max-width: none; }
+.tr-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.tr-btns .btn { font-size: 1rem; padding: 12px 18px; }
+.tr-btns .btn:disabled { opacity: .45; cursor: default; }
+.tr-ans { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; margin-top: 18px; padding-top: 18px; border-top: 2px dashed var(--paper-line); }
+.tr-ans[hidden] { display: none; }
+.tr-pic { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tr-cap { font-size: .75rem; color: var(--ink-faint); }
+.tr-txt p { margin: 0 0 4px; max-width: none; }
+.tr-kind { font-size: .85rem; color: var(--ink-faint); }
+.tr-name { font-family: var(--font-display); font-size: 1.7rem; font-weight: 700; line-height: 1.1; }
+.tr-alg { font-weight: 700; font-size: 1.15rem; margin: 6px 0 8px !important; }
+.tr-hint { font-size: .9rem; color: var(--ink-soft); }
 </style>
 </head>
 <body>
@@ -76,7 +109,8 @@ html.a4-open, html.a4-open body { overflow: hidden; }
   <p class="eyebrow">Rubik 3x3 · Bài 3</p>
   <h1>Phương pháp CFOP 🚀</h1>
   <p class="lead">CFOP là cách giải nhanh mà các bạn thi đấu speedcubing dùng: <strong>Cross</strong> (dấu cộng) → <strong>F2L</strong> (hai tầng đầu cùng lúc) → <strong>OLL</strong> (lật mặt vàng) → <strong>PLL</strong> (hoán vị tầng cuối). Học xong <a href="/rubik/rubik-3x3-bai-2-cac-buoc-giai.html">Bài 2 — Các bước giải cơ bản</a> rồi hãy sang bài này.</p>
-  <p>8 trang A4 bên dưới đi từ tổng quan đến kế hoạch luyện tập. Bấm vào trang nào để phóng to toàn màn hình, rồi dùng nút ‹ › (hoặc phím mũi tên) để lật sang trang khác.</p>
+  <p>8 trang A4 bên dưới đi từ tổng quan đến kế hoạch luyện tập. Bên dưới các trang có <a href="#luyen-tap">máy tạo scramble để luyện OLL &amp; PLL</a> và phần giải thích <a href="#oll-moi-truong-hop">cách đưa mọi trường hợp về 10 OLL</a> và <a href="#pll-moi-truong-hop">về 6 PLL</a>.</p>
+  <p> Bấm vào trang nào để phóng to toàn màn hình, rồi dùng nút ‹ › (hoặc phím mũi tên) để lật sang trang khác.</p>
 
   <div class="cfop-grid">
     <figure>
@@ -137,6 +171,71 @@ html.a4-open, html.a4-open body { overflow: hidden; }
     </figure>
   </div>
 
+  <section class="cfop-more" id="luyen-tap">
+    <h2>Luyện OLL &amp; PLL 🎯</h2>
+    <p>Cầm khối đã giải đúng 6 mặt: <strong>vàng trên, xanh lá trước</strong>. Làm theo scramble, rồi nhìn mặt trên và tự đoán xem đó là công thức nào. Làm công thức xong mà khối về lại như cũ là đúng (có thể cần xoay U ở cuối). Bấm “Xem đáp án” để xem tên, hình và công thức.</p>
+    <p>Bấm vào tên công thức để bật / tắt, hoặc bấm tên nhóm để bật / tắt cả nhóm. Mới học thì chỉ nên bật 2–3 công thức.</p>
+    <div id="cfop-trainer"></div>
+  </section>
+
+  <section class="cfop-more" id="oll-moi-truong-hop">
+    <h2>Không thấy OLL nào giống trong 10 trường hợp?</h2>
+    <p>Đừng lo: <strong>sau khi xong 2 tầng, mặt trên luôn là một trong 10 trường hợp này</strong>, chỉ là có thể đang bị xoay đi. Mình đã cho máy tính thử hết các khả năng (62.208 cách tầng trên có thể bị xáo), và trường hợp nào cũng giải được bằng 10 công thức. Nếu chưa thấy trường hợp quen, hãy làm theo thứ tự dưới đây.</p>
+
+    <h3>Lần nhìn 1 · Chỉ nhìn 4 cạnh (bỏ qua các góc)</h3>
+    <p>Đếm xem có mấy <strong>cạnh</strong> có màu vàng hướng lên trên (ô giữa luôn vàng, không tính).</p>
+    <table class="look-table">
+      <tr><th>Số cạnh vàng</th><th>Làm gì</th></tr>
+      <tr><td>4 (đã có dấu cộng)</td><td>Sang luôn lần nhìn 2.</td></tr>
+      <tr><td>2, nằm thẳng hàng</td><td>Xoay U cho hai cạnh nằm <strong>ngang</strong> (trái – phải) → <span class="alg">F R U R′ U′ F′</span></td></tr>
+      <tr><td>2, tạo thành chữ L</td><td>Xoay U cho hai cạnh ở <strong>sau và trái</strong> → <span class="alg">F U R U′ R′ F′</span></td></tr>
+      <tr><td>0 (chỉ có chấm giữa)</td><td><span class="alg">F R U R′ U′ F′ f R U R′ U′ f′</span></td></tr>
+      <tr><td>1 hoặc 3</td><td>Không thể xảy ra với khối bình thường. Nếu thấy, có mảnh cạnh bị lật do khối từng bị tháo ra lắp lại: hãy lắp lại mảnh đó.</td></tr>
+    </table>
+    <div class="tip"><p><strong>Quên công thức?</strong> Chỉ cần nhớ <span class="alg">F R U R′ U′ F′</span>. Chấm: làm 1 lần sẽ thành chữ L. Chữ L: xoay U cho hai cạnh ở sau và trái, làm 1 lần sẽ thành đường ngang. Đường ngang: làm 1 lần nữa là có dấu cộng.</p></div>
+
+    <h3>Lần nhìn 2 · Đã có dấu cộng, nhìn 4 góc</h3>
+    <p>Đếm số <strong>góc</strong> có vàng hướng lên trên, rồi nhìn mặt bên để biết vàng của các góc còn lại nằm ở đâu. “Đèn pha” là hai góc ở cùng một mặt bên có vàng nhìn ra cùng mặt đó.</p>
+    <table class="look-table">
+      <tr><th>Số góc vàng</th><th>Nhận ra thế nào · cầm ra sao</th><th>Công thức</th></tr>
+      <tr><td rowspan="2">1</td><td>Xoay U cho góc vàng ra <strong>trước-trái</strong>. Góc trước-phải có vàng nhìn ra <strong>phía trước</strong> → Sune.</td><td><span class="alg">R U R′ U R U2 R′</span></td></tr>
+      <tr><td>Nếu góc trước-phải có vàng nhìn sang <strong>bên phải</strong> → Antisune: xoay U2 cho góc vàng ra <strong>sau-phải</strong>.</td><td><span class="alg">R U2 R′ U′ R U′ R′</span></td></tr>
+      <tr><td rowspan="2">0</td><td>Có <strong>2 cặp đèn pha</strong> đối diện nhau → H: xoay U cho đèn pha ở trước và sau.</td><td><span class="alg">F R U R′ U′ R U R′ U′ R U R′ U′ F′</span></td></tr>
+      <tr><td>Chỉ có <strong>1 cặp đèn pha</strong> → Pi: xoay U cho đèn pha ở bên trái.</td><td><span class="alg">R U2 R2 U′ R2 U′ R2 U2 R</span></td></tr>
+      <tr><td rowspan="3">2</td><td>Hai góc vàng <strong>cạnh nhau</strong>, hai vàng còn lại là <strong>một cặp đèn pha</strong> → Đèn pha (U): xoay U cho đèn pha ở phía trước.</td><td><span class="alg">R2 D R′ U2 R D′ R′ U2 R′</span></td></tr>
+      <tr><td>Hai góc vàng <strong>cạnh nhau</strong>, hai vàng còn lại nhìn ra <strong>hai phía khác nhau</strong> → T: xoay U cho hai góc vàng ở bên phải.</td><td><span class="alg">r U R′ U′ r′ F R F′</span></td></tr>
+      <tr><td>Hai góc vàng <strong>chéo nhau</strong> → Nơ: xoay U cho hai góc vàng ở sau-trái và trước-phải, sao cho góc trước-trái có vàng nhìn ra <strong>phía trước</strong>.</td><td><span class="alg">F R′ F′ r U R U′ r′</span></td></tr>
+      <tr><td>3</td><td colspan="2">Không thể xảy ra. Nếu thấy, có một góc bị vặn lệch: hãy vặn lại góc đó.</td></tr>
+    </table>
+    <div class="tip"><p><strong>Cầm sai góc thì sao?</strong> Không hỏng gì cả: dấu cộng vẫn còn, chỉ là ra một trường hợp khác. Nhìn lại và làm tiếp theo bảng trên.</p></div>
+  </section>
+
+  <section class="cfop-more" id="pll-moi-truong-hop">
+    <h2>Chỉ 6 công thức mà giải được cả 21 PLL?</h2>
+    <p>Được! Mỗi trường hợp trong 21 PLL thực ra là một <strong>cách xáo các góc</strong> cộng với một <strong>cách xáo các cạnh</strong>. 2-look tách ra làm hai lần: trước hết đưa các góc về đúng chỗ, sau đó đưa các cạnh về đúng chỗ. Vì vậy bạn chỉ cần tối đa 2 công thức. Mình cũng đã cho máy tính thử cả 288 cách tầng trên có thể bị xáo, và cách dưới đây giải được hết.</p>
+
+    <h3>Lần nhìn 1 · Các góc: đếm đèn pha ở 4 mặt bên</h3>
+    <table class="look-table">
+      <tr><th>Đèn pha</th><th>Làm gì</th></tr>
+      <tr><td>Cả 4 mặt</td><td>Các góc đã đúng chỗ, sang lần nhìn 2.</td></tr>
+      <tr><td>Đúng 1 mặt</td><td>Xoay U cho mặt có đèn pha sang <strong>bên trái</strong> → T-perm <span class="alg">R U R′ U′ R′ F R2 U′ R′ U′ R U R′ F′</span></td></tr>
+      <tr><td>Không mặt nào</td><td>Y-perm, cầm ở góc nào cũng được <span class="alg">F R U′ R′ U′ R U R′ F′ R U R′ U′ R′ F R F′</span></td></tr>
+    </table>
+    <p>T-perm và Y-perm có thể làm xáo các cạnh, không sao cả: lần nhìn 2 sẽ sửa. Làm xong, <strong>xoay U cho 4 góc khớp màu với các mặt bên</strong>.</p>
+
+    <h3>Lần nhìn 2 · Các cạnh: đếm số mặt đã đủ màu</h3>
+    <p>Ở bước này các góc đã đúng, nên nếu cần đổi hướng thì <strong>xoay cả khối</strong> (y), đừng xoay U.</p>
+    <table class="look-table">
+      <tr><th>Mặt đủ màu</th><th>Nhận ra thế nào · cầm ra sao</th><th>Công thức</th></tr>
+      <tr><td>Cả 4</td><td colspan="2">Xong rồi! 🎉</td></tr>
+      <tr><td rowspan="2">1</td><td>Xoay cả khối cho mặt đủ màu ra <strong>phía sau</strong>. Cạnh ở mặt trước có màu của <strong>mặt phải</strong> → Ua.</td><td><span class="alg">M2 U M U2 M′ U M2</span></td></tr>
+      <tr><td>Cạnh ở mặt trước có màu của <strong>mặt trái</strong> → Ub.</td><td><span class="alg">M2 U′ M U2 M′ U′ M2</span></td></tr>
+      <tr><td rowspan="2">0</td><td>Cạnh ở mặt trước có màu của <strong>mặt sau</strong> (đổi chéo) → H.</td><td><span class="alg">M2 U M2 U2 M2 U M2</span></td></tr>
+      <tr><td>Nếu không → Z: xoay cả khối cho cạnh ở mặt trước có màu của <strong>mặt trái</strong>.</td><td><span class="alg">M′ U M2 U M2 U M′ U2 M2 U′</span></td></tr>
+    </table>
+    <div class="tip"><p><strong>Nhầm Ua với Ub?</strong> Cứ làm lại đúng công thức vừa làm thêm một lần nữa là xong. <strong>Không chắc H hay Z?</strong> Làm Ua một lần ở bất kỳ hướng nào: khối sẽ thành trường hợp có 1 mặt đủ màu, rồi làm Ua hoặc Ub.</p></div>
+  </section>
+
 </div>
 </main>
 
@@ -144,5 +243,6 @@ html.a4-open, html.a4-open body { overflow: hidden; }
   <a class="footer-email" href="mailto:coffee@dongquan.net">☕ coffee@dongquan.net</a>
 </footer>
 <script src="/rubik/3x3/a4-viewer.js"></script>
+<script src="/rubik/3x3/cfop-trainer.js"></script>
 </body>
 </html>
