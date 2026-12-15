@@ -1,0 +1,180 @@
+/* =========================================================
+   Dec-2026 · setlist 2 đêm nhạc (18h – 22h)
+   Mỗi bài: t = tên bài, k = tông (keynote), a = ca sĩ (tuỳ chọn),
+            sheet = đường dẫn tới sheet nhạc (tuỳ chọn).
+   Thêm sheet: bỏ file vào /dec-2026/sheets/ rồi điền sheet: '/dec-2026/sheets/ten-file.pdf'.
+   ========================================================= */
+
+const SETLISTS = {
+  '24': {
+    title: 'Đêm 24/12 · Giáng sinh',
+    tab: '24/12 · Giáng sinh',
+    href: '/dec-2026/',
+    date: 'Thứ 5, 24/12/2026',
+    iso: '2026-12-24',
+    time: '18h00 – 22h00',
+    note: 'Danh sách có thể chưa đủ cho 3 set; sẽ thêm những bài quen thuộc.',
+    songs: [
+      { t: 'All I Want for Christmas Is You',            k: 'F' },
+      { t: 'Last Christmas',                              k: 'D' },
+      { t: 'Snowman',                                     k: 'Db' },
+      { t: "It's Beginning to Look a Lot Like Christmas", k: 'Eb / D#' },
+      { t: 'Have Yourself a Merry Little Christmas',      k: 'F# / Gb' },
+      { t: 'O Holy Night',                                k: 'E' },
+      { t: 'Silent Night',                                k: 'G' },
+      { t: 'Jingle Bells',                                k: 'C' },
+      { t: 'Jingle Bell Rock',                            k: 'D' },
+      { t: 'Feliz Navidad',                               k: 'E' },
+      { t: 'Santa Claus Is Coming to Town',               k: 'A' },
+      { t: 'We Wish You a Merry Christmas',               k: 'D' },
+      { t: "Rockin' Around the Christmas Tree",           k: 'F' },
+      { t: 'Joy to the World',                            k: 'B' },
+      { t: 'White Christmas',                             k: 'F#' },
+      { t: 'You Are the Reason',                          k: 'C' },
+      { t: 'Perfect',                                     k: 'C' },
+      { t: 'Mistletoe',                                   k: 'B' },
+      { t: 'Santa Baby',                                  k: 'C' }
+    ]
+  },
+  '31': {
+    title: 'Đêm 31/12 · Giao thừa',
+    tab: '31/12 · Giao thừa',
+    href: '/dec-2026/31/',
+    date: 'Thứ 5, 31/12/2026',
+    iso: '2026-12-31',
+    time: '18h00 – 22h00',
+    songs: [
+      { t: 'Cheri Cheri Lady',                 k: '' },
+      { t: 'Careless Whisper',                 k: 'Em' },
+      { t: 'Happy',                            k: 'Db' },
+      { t: 'Un-Break My Heart',                k: 'B' },
+      { t: 'Happy New Year',                   k: 'G' },
+      { t: 'We Are the Champions',             k: 'Cm' },
+      { t: 'A Sky Full of Stars',              k: 'F#' },
+      { t: 'Jolene',                           k: 'Bm' },
+      { t: 'Close to You',                     k: 'G' },
+      { t: 'Sway',                             k: 'Bb / Am' },
+      { t: 'Viva La Vida',                     k: 'Bb' },
+      { t: 'Vienna',                           k: 'C',  a: 'Billy Joel' },
+      { t: "Can't Help Falling in Love",       k: 'C' },
+      { t: '...Baby One More Time',            k: 'Cm' },
+      { t: 'Quando, Quando, Quando',           k: 'F' },
+      { t: 'Paroles, Paroles, Paroles',        k: 'Fm' },
+      { t: 'Let It Be',                        k: 'D' },
+      { t: 'Imagine',                          k: 'E' },
+      { t: 'Yesterday',                        k: 'G' },
+      { t: 'Mamma Mia',                        k: 'D' },
+      { t: 'Set Fire to the Rain',             k: 'Cm' },
+      { t: 'Gimme! Gimme! Gimme!',             k: 'A / Dm' },
+      { t: 'Valerie',                          k: 'D' },
+      { t: 'Back to Black',                    k: 'D / Dm' },
+      { t: "Don't Look Back in Anger",         k: 'D' },
+      { t: 'I Will Survive',                   k: 'Gm' },
+      { t: 'Just the Two of Us',               k: 'Am' },
+      { t: 'Flowers',                          k: 'Bm / Am' },
+      { t: 'Watermelon Sugar',                 k: 'F#m / A' },
+      { t: 'Until I Found You',                k: 'C' },
+      { t: "Can't Take My Eyes Off You",       k: 'G' },
+      { t: 'Cheap Thrills',                    k: 'F#m' },
+      { t: 'Fly Me to the Moon',               k: 'Em' },
+      { t: 'Have You Ever Seen the Rain',      k: 'D' },
+      { t: 'I Hate Myself for Loving You',     k: 'Em' },
+      { t: 'La Vie en Rose',                   k: 'G' },
+      { t: 'My Love',                          k: 'E / Fm?' },
+      { t: 'Summertime Sadness',               k: 'Em' },
+      { t: 'Take Me Home, Country Roads',      k: 'C' }
+    ]
+  }
+};
+
+/* ------------------------- render ------------------------- */
+(function () {
+  const night = document.body.dataset.night;
+  const show = SETLISTS[night];
+  const otherKey = night === '24' ? '31' : '24';
+  const other = SETLISTS[otherKey];
+  if (!show) return;
+
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  // bỏ dấu + chữ thường + bỏ ký tự đặc biệt để "cant help" vẫn ra "Can't Help"
+  const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9#]+/g, ' ').trim();
+  const keyTokens = k => k.split('/').map(x => x.replace('?', '').trim().toLowerCase()).filter(Boolean);
+
+  function matches(song, q){
+    if (!q) return true;
+    const raw = q.trim().toLowerCase();
+    if (keyTokens(song.k).includes(raw)) return true;            // tìm theo tông: "Cm", "F#"
+    const n = norm(q);
+    return n !== '' && norm(song.t + ' ' + (song.a || '')).includes(n);
+  }
+
+  function row(song, i){
+    const li = el('li', 'sl-row');
+    li.appendChild(el('span', 'sl-no', String(i + 1)));
+    const body = el('div', 'sl-body');
+    body.appendChild(el('span', 'sl-title', song.t));
+    if (song.a) body.appendChild(el('span', 'sl-artist', song.a));
+    li.appendChild(body);
+    li.appendChild(el('span', 'sl-key' + (song.k ? '' : ' is-empty'), song.k || 'chưa có tông'));
+    if (song.sheet){
+      const a = el('a', 'sl-sheet', '📄 Sheet');
+      a.href = song.sheet; a.target = '_blank'; a.rel = 'noopener';
+      li.appendChild(a);
+    } else {
+      li.appendChild(el('span', 'sl-sheet is-empty', 'Chưa có sheet'));
+    }
+    return li;
+  }
+
+  // thông tin đêm diễn
+  const info = document.getElementById('sl-info');
+  const [y, m, d] = show.iso.split('-').map(Number);
+  const now = new Date();
+  const days = Math.round((new Date(y, m - 1, d) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+  const left = days > 1 ? 'Còn ' + days + ' ngày' : days === 1 ? 'Ngày mai' : days === 0 ? 'Hôm nay 🎤' : 'Đã diễn';
+  [['Ngày', show.date], ['Giờ', show.time], ['Số bài', show.songs.length + ' bài'], ['Đếm ngược', left]].forEach(([k, v]) => {
+    const item = el('div', 'tt-meta-item');
+    item.appendChild(el('span', 'tt-meta-key', k));
+    item.appendChild(el('span', 'tt-meta-val', v));
+    info.appendChild(item);
+  });
+  if (show.note) document.getElementById('sl-note').textContent = show.note;
+
+  const list = document.getElementById('sl-list');
+  const count = document.getElementById('sl-count');
+  const otherBox = document.getElementById('sl-other');
+  const input = document.getElementById('sl-search');
+
+  function render(){
+    const q = input.value;
+    list.innerHTML = '';
+    let n = 0;
+    show.songs.forEach((s, i) => { if (matches(s, q)){ list.appendChild(row(s, i)); n++; } });
+    count.textContent = q.trim() ? n + ' / ' + show.songs.length + ' bài khớp' : show.songs.length + ' bài';
+    if (!n) list.appendChild(el('li', 'sl-empty', 'Không có bài nào khớp ở đêm này.'));
+
+    otherBox.innerHTML = '';
+    if (q.trim()){
+      const hits = other.songs.map((s, i) => [s, i]).filter(([s]) => matches(s, q));
+      if (hits.length){
+        const h = el('h2', 'sl-other-title');
+        const a = el('a', null, 'Đêm ' + other.tab);
+        a.href = other.href + '?q=' + encodeURIComponent(q.trim());
+        h.append('Cũng có ở ', a);
+        otherBox.appendChild(h);
+        const ol = el('ol', 'sl-list');
+        hits.forEach(([s, i]) => ol.appendChild(row(s, i)));
+        otherBox.appendChild(ol);
+      }
+    }
+  }
+
+  const q0 = new URLSearchParams(location.search).get('q');
+  if (q0) input.value = q0;
+  input.addEventListener('input', render);
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== input){ e.preventDefault(); input.focus(); }
+    if (e.key === 'Escape' && document.activeElement === input){ input.value = ''; render(); }
+  });
+  render();
+})();

@@ -952,11 +952,13 @@ p{ margin: 0 0 1em; color: var(--ink-soft); }
 .p-scratch,   .main-nav a[href="/scratch/"]{ --planet: var(--flame); }
 .p-stories,   .main-nav a[href="/stories/"]{ --planet: var(--nebula); }
 .p-rubik,     .main-nav a[href="/rubik/"]{ --planet: var(--coral); }
+.main-nav a[href="/dec-2026/"]{ --planet: #5EE6A8; }
 body:has(.main-nav a.active[href="/timetable/"]){ --planet: var(--sun); }
 body:has(.main-nav a.active[href="/english/"]){ --planet: var(--teal); }
 body:has(.main-nav a.active[href="/scratch/"]){ --planet: var(--flame); }
 body:has(.main-nav a.active[href="/stories/"]){ --planet: var(--nebula); }
 body:has(.main-nav a.active[href="/rubik/"]){ --planet: var(--coral); }
+body:has(.main-nav a.active[href="/dec-2026/"]){ --planet: #5EE6A8; }
 
 html{ background: var(--night-2); }
 body{
