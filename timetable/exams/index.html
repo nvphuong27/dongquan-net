@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lịch thi HK1 — ĐÔNG QUÂN'S CORNER</title>
+<meta name="description" content="Lịch kiểm tra định kì cuối kì I lớp 2/10 — TH Trần Nhân Tông, năm học 2026–2027">
+<link rel="stylesheet" href="/assets/css/style.css?v=2026-12-11-switch">
+<style>
+.ex-next{
+  display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+  background: var(--night); color: #fff; border-radius: var(--radius);
+  padding: 22px 26px; box-shadow: var(--shadow-card);
+}
+.ex-next p{ margin: 0; max-width: none; color: inherit; }
+.ex-next .ex-lab{ font-size: .85rem; font-weight: 600; color: var(--sun); }
+.ex-next .ex-big{ font-family: var(--font-display); font-size: clamp(24px, 3.4vw, 34px); font-weight: 700; line-height: 1.15; }
+.ex-next .ex-sub{ color: #C9CBEF; font-size: .95rem; }
+.ex-count{ text-align: center; background: var(--sun); color: var(--night); border-radius: var(--radius); padding: 10px 20px; min-width: 120px; }
+.ex-count b{ display: block; font-family: var(--font-display); font-size: 2.6rem; line-height: 1; }
+.ex-count span{ font-size: .85rem; font-weight: 600; }
+
+.ex-list{ display: grid; gap: 18px; margin-top: 26px; }
+@media (min-width: 760px){ .ex-list{ grid-template-columns: repeat(3, 1fr); } }
+.ex-day.is-done{ opacity: .55; }
+.ex-day.is-done .tt-today-flag{ color: var(--stamp-green); background: var(--stamp-green-bg); border-color: var(--stamp-green); }
+.ex-date{ color: var(--ink-faint); font-size: .9rem; margin: 0 0 10px; }
+.ex-item .tt-day-period{ width: auto; min-width: 92px; }
+.ex-note{ font-size: .8rem; color: var(--ink-soft); }
+
+.ex-also{ margin-top: 26px; }
+.ex-also ul{ margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.ex-also li{ max-width: 70ch; }
+.ex-src{ margin-top: 18px; font-size: .85rem; color: var(--ink-faint); }
+
+@media print{
+  .ex-next{ background: none; color: var(--ink); border: 1px solid #ccc; box-shadow: none; padding: 10px 14px; }
+  .ex-next .ex-sub{ color: var(--ink-soft); }
+  .ex-day.is-done{ opacity: 1; }
+  .ex-list{ grid-template-columns: repeat(3, 1fr); gap: 8px; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="spiral-strip">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+  </div>
+  <div class="header-inner">
+    <a class="brand" href="/"><span class="brand-icon" aria-hidden="true">🏠</span>ĐÔNG QUÂN'S CORNER</a>
+    <nav class="main-nav">
+      <a href="/">Home</a>
+      <a href="/timetable/" class="active">Timetable</a>
+      <a href="/english/">English</a>
+      <a href="/scratch/">Scratch</a>
+      <a href="/stories/">Bach&#39;s stories</a>
+      <a href="/rubik/">Rubik</a>
+    </nav>
+  </div>
+</header>
+
+<main class="sheet">
+<div class="page-head">
+  <a class="back-home-link" href="/">← Home</a>
+  <p class="eyebrow">Lịch thi</p>
+  <h1>Lịch thi HK 1 — Lớp 2</h1>
+  <nav class="tt-switch" aria-label="Timetables">
+    <a href="/timetable/">At school</a>
+    <a href="/timetable/after-school/">After school</a>
+    <a href="/timetable/exams/" aria-current="page">Lịch thi HK1</a>
+  </nav>
+  <p>TH Trần Nhân Tông · Năm học 2026 – 2027 · Kiểm tra định kì cuối kì I, lớp 2/10.
+     Tất cả các bài thi đều vào <strong>buổi sáng</strong>.</p>
+</div>
+
+<div class="tt-page">
+
+  <section class="ex-next" id="ex-next" aria-live="polite"></section>
+
+  <div class="ex-list" id="ex-list"></div>
+
+  <section class="tt-card ex-also">
+    <h2 class="tt-session-title"><span class="tt-session-icon">📝</span> Kiểm tra trong giờ học</h2>
+    <ul>
+      <li><strong>Tiếng Anh (nghe, nói):</strong> từ 16/12 đến 23/12/2026, ở phòng tiếng Anh hoặc phòng học, theo lịch học của lớp. Giáo viên Tiếng Anh xếp lịch.</li>
+      <li><strong>Tiếng Việt (đọc tiếng):</strong> tuần 17 – 18, vào tuần ôn tập hoặc tiết tăng cường Toán / Tiếng Việt.</li>
+      <li><strong>Tự nhiên và Xã hội, Đạo đức, Thể dục, Âm nhạc, Mĩ thuật:</strong> giáo viên đánh giá trong tuần 18, xong trước ngày 07/01/2027.</li>
+      <li>Không kiểm tra thực hành vào ngày 24 và 25/12/2026.</li>
+    </ul>
+    <p class="ex-src">Theo “Lịch kiểm tra định kì cuối kì I” của trường, ngày 14/12/2026. Lịch thi Tiếng Anh lớp 2/10 theo thông báo của lớp.</p>
+  </section>
+
+</div>
+</main>
+
+<footer class="site-footer">
+  <a class="footer-email" href="mailto:coffee@dongquan.net">☕ coffee@dongquan.net</a>
+</footer>
+
+<script>
+const EXAMS = [
+  { date: '2026-12-30', day: 'Thứ 4', items: [
+    { s: 'Tiếng Anh', time: 'Tiết Tiếng Anh', note: 'Tiết 1 – 2 sáng · C. Uyên · Phòng AV' }
+  ]},
+  { date: '2026-12-31', day: 'Thứ 5', items: [
+    { s: 'Tiếng Việt (đọc – hiểu)', time: '7h30 – 8h05', note: '35 phút' }
+  ]},
+  { date: '2027-01-05', day: 'Thứ 3', items: [
+    { s: 'Tiếng Việt (viết)', time: '7h30 – 8h10', note: '40 phút' },
+    { s: 'Toán',              time: '9h10 – 9h50', note: '40 phút' }
+  ]}
+];
+
+function el(tag, cls, text){
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+function dmy(iso){ const [y, m, d] = iso.split('-'); return d + '/' + m + '/' + y; }
+
+const now = new Date();
+const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const daysTo = iso => { const [y, m, d] = iso.split('-').map(Number); return Math.round((new Date(y, m - 1, d) - today) / 864e5); };
+
+const list = document.getElementById('ex-list');
+EXAMS.forEach(ex => {
+  const left = daysTo(ex.date);
+  const card = el('article', 'tt-day-card ex-day' + (left === 0 ? ' is-today' : '') + (left < 0 ? ' is-done' : ''));
+  const head = el('header', 'tt-day-head');
+  head.appendChild(el('h3', null, 'Sáng ' + ex.day));
+  if (left === 0) head.appendChild(el('span', 'tt-today-flag', 'Hôm nay'));
+  if (left < 0)   head.appendChild(el('span', 'tt-today-flag', 'Đã thi'));
+  card.appendChild(head);
+  card.appendChild(el('p', 'ex-date', dmy(ex.date)));
+  const ol = el('ol', 'tt-day-list');
+  ex.items.forEach(it => {
+    const li = el('li', 'is-special ex-item');
+    li.appendChild(el('span', 'tt-day-period', it.time));
+    const body = el('div', 'tt-day-body');
+    body.appendChild(el('span', 'tt-subject', it.s));
+    body.appendChild(el('span', 'tt-meta', it.note));
+    li.appendChild(body);
+    ol.appendChild(li);
+  });
+  card.appendChild(ol);
+  list.appendChild(card);
+});
+
+const next = document.getElementById('ex-next');
+const upcoming = EXAMS.find(ex => daysTo(ex.date) >= 0);
+if (upcoming){
+  const left = daysTo(upcoming.date);
+  const txt = el('div');
+  txt.appendChild(el('p', 'ex-lab', left === 0 ? 'Hôm nay thi' : 'Bài thi tiếp theo'));
+  txt.appendChild(el('p', 'ex-big', upcoming.items.map(i => i.s).join(' · ')));
+  txt.appendChild(el('p', 'ex-sub', 'Sáng ' + upcoming.day + ', ' + dmy(upcoming.date) + ' · ' + upcoming.items.map(i => i.time).join(', ')));
+  next.appendChild(txt);
+  const c = el('div', 'ex-count');
+  if (left === 0){ c.appendChild(el('b', null, '🍀')); c.appendChild(el('span', null, 'Cố lên Quân!')); }
+  else { c.appendChild(el('b', null, String(left))); c.appendChild(el('span', null, 'ngày nữa')); }
+  next.appendChild(c);
+} else {
+  const txt = el('div');
+  txt.appendChild(el('p', 'ex-lab', 'Xong rồi'));
+  txt.appendChild(el('p', 'ex-big', 'Quân đã thi xong học kỳ 1 🎉'));
+  next.appendChild(txt);
+}
+</script>
+</body>
+</html>
