@@ -1,9 +1,22 @@
 /* =========================================================
    Dec-2026 · setlist 2 đêm nhạc (18h – 22h)
+   songs = bài cho ca sĩ hát; GUITAR = các bài hòa tấu cùng guitar (cả 2 đêm).
    Mỗi bài: t = tên bài, k = tông (keynote), a = ca sĩ (tuỳ chọn),
             sheet = đường dẫn tới sheet nhạc (tuỳ chọn).
    Thêm sheet: bỏ file vào /dec-2026/sheets/ rồi điền sheet: '/dec-2026/sheets/ten-file.pdf'.
    ========================================================= */
+
+/* Hòa tấu cùng guitar: cùng một danh sách cho cả 2 đêm */
+const GUITAR = [
+  { t: 'Winter Sonata',                  k: 'Em' },
+  { t: 'Aloha',                          k: 'Am' },
+  { t: 'Khi Giấc Mơ Về',                 k: 'Gm' },
+  { t: 'Right Here Waiting for You',     k: 'C' },
+  { t: 'The Moon Represents My Heart',   k: 'C' },
+  { t: 'Người Tình Mùa Đông',            k: 'C' },
+  { t: 'River Flows in You',             k: 'F#m' },
+  { t: 'Secret Garden',                  k: 'Cm' }
+];
 
 const SETLISTS = {
   '24': {
@@ -132,7 +145,12 @@ const SETLISTS = {
   const now = new Date();
   const days = Math.round((new Date(y, m - 1, d) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
   const left = days > 1 ? 'Còn ' + days + ' ngày' : days === 1 ? 'Ngày mai' : days === 0 ? 'Hôm nay 🎤' : 'Đã diễn';
-  [['Ngày', show.date], ['Giờ', show.time], ['Số bài', show.songs.length + ' bài'], ['Đếm ngược', left]].forEach(([k, v]) => {
+  const sessions = [
+    { label: '🎤 Ca sĩ hát', songs: show.songs },
+    { label: '🎸 Hòa tấu cùng guitar', songs: GUITAR }
+  ];
+  const total = sessions.reduce((a, x) => a + x.songs.length, 0);
+  [['Ngày', show.date], ['Giờ', show.time], ['Số bài', show.songs.length + ' hát · ' + GUITAR.length + ' hòa tấu'], ['Đếm ngược', left]].forEach(([k, v]) => {
     const item = el('div', 'tt-meta-item');
     item.appendChild(el('span', 'tt-meta-key', k));
     item.appendChild(el('span', 'tt-meta-val', v));
@@ -140,19 +158,32 @@ const SETLISTS = {
   });
   if (show.note) document.getElementById('sl-note').textContent = show.note;
 
-  const list = document.getElementById('sl-list');
+  const host = document.getElementById('sl-sessions');
   const count = document.getElementById('sl-count');
   const otherBox = document.getElementById('sl-other');
   const input = document.getElementById('sl-search');
 
   function render(){
     const q = input.value;
-    list.innerHTML = '';
+    host.innerHTML = '';
     let n = 0;
-    show.songs.forEach((s, i) => { if (matches(s, q)){ list.appendChild(row(s, i)); n++; } });
-    count.textContent = q.trim() ? n + ' / ' + show.songs.length + ' bài khớp' : show.songs.length + ' bài';
-    if (!n) list.appendChild(el('li', 'sl-empty', 'Không có bài nào khớp ở đêm này.'));
+    sessions.forEach(ses => {
+      const hits = ses.songs.map((s, i) => [s, i]).filter(([s]) => matches(s, q));
+      n += hits.length;
+      if (q.trim() && !hits.length) return;
+      const sec = el('section', 'sl-session');
+      const h = el('h2', 'sl-session-title', ses.label);
+      h.appendChild(el('span', 'sl-session-count', q.trim() ? hits.length + ' / ' + ses.songs.length + ' bài' : ses.songs.length + ' bài'));
+      sec.appendChild(h);
+      const ol = el('ol', 'sl-list');
+      hits.forEach(([s, i]) => ol.appendChild(row(s, i)));
+      sec.appendChild(ol);
+      host.appendChild(sec);
+    });
+    count.textContent = q.trim() ? n + ' / ' + total + ' bài khớp' : total + ' bài';
+    if (!n) host.appendChild(el('p', 'sl-empty', 'Không có bài nào khớp ở đêm này.'));
 
+    // bài cho ca sĩ ở đêm kia (bài hòa tấu giống nhau cả 2 đêm nên không lặp lại)
     otherBox.innerHTML = '';
     if (q.trim()){
       const hits = other.songs.map((s, i) => [s, i]).filter(([s]) => matches(s, q));
@@ -160,7 +191,7 @@ const SETLISTS = {
         const h = el('h2', 'sl-other-title');
         const a = el('a', null, 'Đêm ' + other.tab);
         a.href = other.href + '?q=' + encodeURIComponent(q.trim());
-        h.append('Cũng có ở ', a);
+        h.append('Ca sĩ hát ở ', a);
         otherBox.appendChild(h);
         const ol = el('ol', 'sl-list');
         hits.forEach(([s, i]) => ol.appendChild(row(s, i)));
