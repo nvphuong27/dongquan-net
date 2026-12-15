@@ -152,12 +152,13 @@ const SETLISTS = {
     x.focus();
   }
 
-  function row(song, i){
+  function row(song, i, tag){
     const li = el('li', 'sl-row');
     li.appendChild(el('span', 'sl-no', String(i + 1)));
     const body = el('div', 'sl-body');
     body.appendChild(el('span', 'sl-title', song.t));
     if (song.a) body.appendChild(el('span', 'sl-artist', song.a));
+    if (tag) body.appendChild(el('span', 'sl-tag', tag));
     li.appendChild(body);
     li.appendChild(el('span', 'sl-key' + (song.k ? '' : ' is-empty'), song.k || 'chưa có tông'));
     if (song.sheet){
@@ -205,42 +206,50 @@ const SETLISTS = {
   const otherBox = document.getElementById('sl-other');
   const input = document.getElementById('sl-search');
 
-  function render(){
-    const q = input.value;
-    host.innerHTML = '';
-    let n = 0;
-    sessions.forEach(ses => {
-      const hits = ses.songs.map((s, i) => [s, i]).filter(([s]) => matches(s, q));
-      n += hits.length;
-      if (q.trim() && !hits.length) return;
-      const sec = el('section', 'sl-session');
-      sec.id = ses.id;
-      const h = el('h2', 'sl-session-title', ses.label);
-      h.appendChild(el('span', 'sl-session-count', q.trim() ? hits.length + ' / ' + ses.songs.length + ' bài' : ses.songs.length + ' bài'));
-      sec.appendChild(h);
-      const ol = el('ol', 'sl-list');
-      hits.forEach(([s, i]) => ol.appendChild(row(s, i)));
-      sec.appendChild(ol);
-      host.appendChild(sec);
-    });
-    count.textContent = q.trim() ? n + ' / ' + total + ' bài khớp' : total + ' bài';
-    if (!n) host.appendChild(el('p', 'sl-empty', 'Không có bài nào khớp ở đêm này.'));
+  // các nhóm để tìm chung cho cả 2 đêm: đêm đang xem trước, rồi đêm kia, rồi hòa tấu (chung 2 đêm)
+  const searchGroups = [
+    { tag: '🎤 Hát · ' + show.tab.split(' ')[0], songs: show.songs },
+    { tag: '🎤 Hát · ' + other.tab.split(' ')[0], songs: other.songs },
+    { tag: '🎸 Hòa tấu · cả 2 đêm', songs: GUITAR }
+  ];
+  const allTotal = searchGroups.reduce((a, g) => a + g.songs.length, 0);
 
-    // bài cho ca sĩ ở đêm kia (bài hòa tấu giống nhau cả 2 đêm nên không lặp lại)
+  function render(){
+    const q = input.value.trim();
+    host.innerHTML = '';
     otherBox.innerHTML = '';
-    if (q.trim()){
-      const hits = other.songs.map((s, i) => [s, i]).filter(([s]) => matches(s, q));
-      if (hits.length){
-        const h = el('h2', 'sl-other-title');
-        const a = el('a', null, 'Đêm ' + other.tab);
-        a.href = other.href + '?q=' + encodeURIComponent(q.trim());
-        h.append('Ca sĩ hát ở ', a);
-        otherBox.appendChild(h);
+    jump.hidden = !!q;
+
+    if (!q){
+      sessions.forEach(ses => {
+        const sec = el('section', 'sl-session');
+        sec.id = ses.id;
+        const h = el('h2', 'sl-session-title', ses.label);
+        h.appendChild(el('span', 'sl-session-count', ses.songs.length + ' bài'));
+        sec.appendChild(h);
         const ol = el('ol', 'sl-list');
-        hits.forEach(([s, i]) => ol.appendChild(row(s, i)));
-        otherBox.appendChild(ol);
-      }
+        ses.songs.forEach((s, i) => ol.appendChild(row(s, i)));
+        sec.appendChild(ol);
+        host.appendChild(sec);
+      });
+      count.textContent = total + ' bài đêm này';
+      return;
     }
+
+    // đang tìm: gộp kết quả của cả 2 đêm vào một danh sách
+    const sec = el('section', 'sl-session');
+    const ol = el('ol', 'sl-list');
+    let n = 0;
+    searchGroups.forEach(g => g.songs.forEach((s, i) => {
+      if (matches(s, q)){ ol.appendChild(row(s, i, g.tag)); n++; }
+    }));
+    const h = el('h2', 'sl-session-title', '🔍 Kết quả ở cả 2 đêm');
+    h.appendChild(el('span', 'sl-session-count', n + ' bài'));
+    sec.appendChild(h);
+    if (n) sec.appendChild(ol);
+    else sec.appendChild(el('p', 'sl-empty', 'Không có bài nào khớp ở cả 2 đêm.'));
+    host.appendChild(sec);
+    count.textContent = n + ' / ' + allTotal + ' bài khớp';
   }
 
   const q0 = new URLSearchParams(location.search).get('q');
@@ -251,5 +260,6 @@ const SETLISTS = {
     if (e.key === 'Escape' && viewer){ closeSheet(); return; }
     if (e.key === 'Escape' && document.activeElement === input){ input.value = ''; render(); }
   });
+  input.addEventListener('search', render);
   render();
 })();

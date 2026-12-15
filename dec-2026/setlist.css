@@ -42,6 +42,8 @@ button.sl-sheet:hover{ background: var(--night); color: var(--planet); }
 .sl-viewer-pages img{ display: block; width: 100%; max-width: 900px; height: auto; background: #fff; border-radius: 6px; }
 html.sl-open, html.sl-open body{ overflow: hidden; }
 .sl-sheet.is-empty{ color: var(--ink-faint); font-weight: 400; }
+.sl-tag{ font-size: .78rem; font-weight: 600; color: var(--accent-dark); margin-top: 2px; }
+.sl-jump[hidden]{ display: none; }
 .sl-empty{ color: var(--ink-faint); padding: 10px 4px; }
 .sl-jump{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .sl-jump a{ font-weight: 600; font-size: .92rem; padding: 8px 14px; border-radius: 999px; background: var(--night); color: var(--planet); }
