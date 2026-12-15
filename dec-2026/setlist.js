@@ -146,8 +146,8 @@ const SETLISTS = {
   const days = Math.round((new Date(y, m - 1, d) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
   const left = days > 1 ? 'Còn ' + days + ' ngày' : days === 1 ? 'Ngày mai' : days === 0 ? 'Hôm nay 🎤' : 'Đã diễn';
   const sessions = [
-    { label: '🎤 Ca sĩ hát', songs: show.songs },
-    { label: '🎸 Hòa tấu cùng guitar', songs: GUITAR }
+    { id: 'ca-si-hat', short: '🎤 Ca sĩ hát', label: '🎤 Ca sĩ hát', songs: show.songs },
+    { id: 'hoa-tau-guitar', short: '🎸 Hòa tấu guitar', label: '🎸 Hòa tấu cùng guitar', songs: GUITAR }
   ];
   const total = sessions.reduce((a, x) => a + x.songs.length, 0);
   [['Ngày', show.date], ['Giờ', show.time], ['Số bài', show.songs.length + ' hát · ' + GUITAR.length + ' hòa tấu'], ['Đếm ngược', left]].forEach(([k, v]) => {
@@ -159,6 +159,15 @@ const SETLISTS = {
   if (show.note) document.getElementById('sl-note').textContent = show.note;
 
   const host = document.getElementById('sl-sessions');
+  // lối tắt tới từng phần, để phần hòa tấu không bị khuất dưới danh sách dài
+  const jump = el('nav', 'sl-jump');
+  jump.setAttribute('aria-label', 'Các phần');
+  sessions.forEach(ses => {
+    const a = el('a', null, ses.short + ' · ' + ses.songs.length);
+    a.href = '#' + ses.id;
+    jump.appendChild(a);
+  });
+  host.before(jump);
   const count = document.getElementById('sl-count');
   const otherBox = document.getElementById('sl-other');
   const input = document.getElementById('sl-search');
@@ -172,6 +181,7 @@ const SETLISTS = {
       n += hits.length;
       if (q.trim() && !hits.length) return;
       const sec = el('section', 'sl-session');
+      sec.id = ses.id;
       const h = el('h2', 'sl-session-title', ses.label);
       h.appendChild(el('span', 'sl-session-count', q.trim() ? hits.length + ' / ' + ses.songs.length + ' bài' : ses.songs.length + ' bài'));
       sec.appendChild(h);

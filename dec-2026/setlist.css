@@ -34,7 +34,10 @@
 a.sl-sheet{ color: var(--accent-dark); }
 .sl-sheet.is-empty{ color: var(--ink-faint); font-weight: 400; }
 .sl-empty{ color: var(--ink-faint); padding: 10px 4px; }
-.sl-session{ margin-top: 26px; }
+.sl-jump{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.sl-jump a{ font-weight: 600; font-size: .92rem; padding: 8px 14px; border-radius: 999px; background: var(--night); color: var(--planet); }
+.sl-jump a:hover{ text-decoration: underline; }
+.sl-session{ margin-top: 26px; scroll-margin-top: 16px; }
 .sl-session-title{ display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; font-size: 1.35rem; margin: 0; }
 .sl-session-count{ font: 600 .85rem var(--font-body); color: var(--ink-faint); }
 .sl-session .sl-list{ margin-top: 12px; }
