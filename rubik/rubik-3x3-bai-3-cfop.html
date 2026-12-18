@@ -80,6 +80,9 @@ html.a4-open, html.a4-open body { overflow: hidden; }
 .tr-name { font-family: var(--font-display); font-size: 1.7rem; font-weight: 700; line-height: 1.1; }
 .tr-alg { font-weight: 700; font-size: 1.15rem; margin: 6px 0 8px !important; }
 .tr-hint { font-size: .9rem; color: var(--ink-soft); }
+.fs-pic { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 18px; padding-top: 18px; border-top: 2px dashed var(--paper-line); }
+.fs-pic[hidden] { display: none; }
+.fs-pic .tr-cap { text-align: center; }
 </style>
 </head>
 <body>
@@ -110,7 +113,7 @@ html.a4-open, html.a4-open body { overflow: hidden; }
   <p class="eyebrow">Rubik 3x3 · Bài 3</p>
   <h1>Phương pháp CFOP 🚀</h1>
   <p class="lead">CFOP là cách giải nhanh mà các bạn thi đấu speedcubing dùng: <strong>Cross</strong> (dấu cộng) → <strong>F2L</strong> (hai tầng đầu cùng lúc) → <strong>OLL</strong> (lật mặt vàng) → <strong>PLL</strong> (hoán vị tầng cuối). Học xong <a href="/rubik/rubik-3x3-bai-2-cac-buoc-giai.html">Bài 2 — Các bước giải cơ bản</a> rồi hãy sang bài này.</p>
-  <p>8 trang A4 bên dưới đi từ tổng quan đến kế hoạch luyện tập. Bên dưới các trang có <a href="#luyen-tap">máy tạo scramble để luyện OLL &amp; PLL</a> và phần giải thích <a href="#oll-moi-truong-hop">cách đưa mọi trường hợp về 10 OLL</a> và <a href="#pll-moi-truong-hop">về 6 PLL</a>.</p>
+  <p>8 trang A4 bên dưới đi từ tổng quan đến kế hoạch luyện tập. Bên dưới các trang có <a href="#scramble-toan-khoi">scramble toàn khối</a> để luyện giải cả khối, <a href="#luyen-tap">máy tạo scramble để luyện OLL &amp; PLL</a> và phần giải thích <a href="#oll-moi-truong-hop">cách đưa mọi trường hợp về 10 OLL</a> và <a href="#pll-moi-truong-hop">về 6 PLL</a>.</p>
   <p> Bấm vào trang nào để phóng to toàn màn hình, rồi dùng nút ‹ › (hoặc phím mũi tên) để lật sang trang khác.</p>
 
   <div class="cfop-grid">
@@ -171,6 +174,12 @@ html.a4-open, html.a4-open body { overflow: hidden; }
       <figcaption>8. Luyện tập <span>· Kế hoạch luyện tập</span></figcaption>
     </figure>
   </div>
+
+  <section class="cfop-more" id="scramble-toan-khoi">
+    <h2>Scramble toàn khối 🔀</h2>
+    <p>Dùng để luyện giải cả khối từ đầu đến cuối. Cầm khối đã giải đúng 6 mặt: <strong>vàng trên, xanh lá trước</strong>, rồi làm theo 20 bước bên dưới. Bấm “Xem hình sau khi xáo” để so khối của mình với hình: nếu giống hệt là đã xáo đúng.</p>
+    <div id="full-scramble"></div>
+  </section>
 
   <section class="cfop-more" id="luyen-tap">
     <h2>Luyện OLL &amp; PLL 🎯</h2>
@@ -244,6 +253,7 @@ html.a4-open, html.a4-open body { overflow: hidden; }
   <a class="footer-email" href="mailto:coffee@dongquan.net">☕ coffee@dongquan.net</a>
 </footer>
 <script src="/rubik/3x3/a4-viewer.js"></script>
+<script src="/rubik/3x3/full-scramble.js"></script>
 <script src="/rubik/3x3/cfop-trainer.js"></script>
 </body>
 </html>
