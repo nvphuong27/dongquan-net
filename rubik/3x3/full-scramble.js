@@ -117,4 +117,126 @@
   bNew.addEventListener('click', next);
   bShow.addEventListener('click', reveal);
   next();
+
+  /* --- đồng hồ bấm giờ ---
+     Máy tính: giữ phím Space đến khi số chuyển xanh, thả ra là bắt đầu; bấm phím bất kỳ để dừng.
+     Điện thoại / chuột: chạm giữ vào đồng hồ, nhấc tay ra là bắt đầu; chạm lần nữa để dừng.
+     Dừng xong thì lưu thời gian (trên máy này) và tự ra scramble mới. */
+  const HOLD = 300, KEY = 'rubik-3x3-times', MAX = 50;
+  let times = [];
+  try { times = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(times.slice(-MAX))); } catch (e) {} };
+
+  const tBox = h('section', 'fs-timer-wrap');
+  const tBtn = h('button', 'fs-timer', '0.00');
+  tBtn.type = 'button';
+  tBtn.setAttribute('aria-live', 'off');
+  const tHint = h('p', 'fs-hint');
+  const stats = h('div', 'fs-stats');
+  const list = h('ol', 'fs-list');
+  const bClear = h('button', 'btn fs-clear', '🗑 Xoá kết quả');
+  bClear.type = 'button';
+  tBox.append(tBtn, tHint, stats, list, bClear);
+  root.appendChild(tBox);
+
+  let state = 'idle', t0 = 0, raf = 0, holdTimer = 0;
+  const fmt = ms => {
+    const cs = Math.floor(ms / 10), m = Math.floor(cs / 6000), sec = Math.floor(cs / 100) % 60, c = cs % 100;
+    return (m ? m + ':' + String(sec).padStart(2, '0') : sec) + '.' + String(c).padStart(2, '0');
+  };
+  const HINTS = {
+    idle: 'Giữ phím Space (hoặc chạm giữ vào đồng hồ) đến khi số chuyển xanh, thả ra là bắt đầu.',
+    holding: 'Giữ thêm chút nữa…',
+    ready: 'Thả ra để bắt đầu!',
+    running: 'Bấm phím bất kỳ hoặc chạm vào đồng hồ để dừng.'
+  };
+  function setState(st){
+    state = st;
+    tBtn.dataset.state = st;
+    tHint.textContent = HINTS[st] || HINTS.idle;
+    document.documentElement.classList.toggle('fs-running', st === 'running');
+  }
+  function tick(){ tBtn.textContent = fmt(performance.now() - t0); raf = requestAnimationFrame(tick); }
+  function press(){                       // bắt đầu giữ
+    if (state === 'running'){ stop(); return; }
+    if (state !== 'idle') return;
+    setState('holding');
+    holdTimer = setTimeout(() => { if (state === 'holding'){ setState('ready'); tBtn.textContent = '0.00'; } }, HOLD);
+  }
+  function release(){                     // thả ra
+    clearTimeout(holdTimer);
+    if (state === 'ready'){ t0 = performance.now(); setState('running'); tick(); }
+    else if (state === 'holding') setState('idle');
+  }
+  function stop(){
+    cancelAnimationFrame(raf);
+    const ms = Math.round(performance.now() - t0);
+    tBtn.textContent = fmt(ms);
+    times.push({ ms, scr: moves.join(' '), at: Date.now() });
+    save();
+    setState('stopped');
+    renderList();
+    next();
+  }
+
+  function renderList(){
+    list.innerHTML = '';
+    stats.innerHTML = '';
+    bClear.hidden = list.hidden = !times.length;
+    if (!times.length) return;
+    const ms = times.map(t => t.ms);
+    const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+    const items = [['Số lần', String(times.length)], ['Nhanh nhất', fmt(Math.min(...ms))], ['Trung bình', fmt(avg(ms))]];
+    if (ms.length >= 5){                  // trung bình 5 lần gần nhất, bỏ lần nhanh nhất và chậm nhất (kiểu thi đấu)
+      const last5 = ms.slice(-5).sort((a, b) => a - b).slice(1, 4);
+      items.push(['TB 5 lần gần nhất', fmt(avg(last5))]);
+    }
+    items.forEach(([k, v]) => {
+      const d = h('div', 'fs-stat');
+      d.append(h('span', 'fs-stat-k', k), h('span', 'fs-stat-v', v));
+      stats.appendChild(d);
+    });
+    const best = Math.min(...ms);
+    times.slice().reverse().slice(0, 12).forEach((t, i) => {
+      const li = h('li', t.ms === best ? 'is-best' : null);
+      li.value = times.length - i;
+      li.appendChild(h('span', 'fs-time', fmt(t.ms) + (t.ms === best ? ' ⭐' : '')));
+      li.appendChild(h('span', 'fs-scr', t.scr));
+      list.appendChild(li);
+    });
+  }
+  bClear.addEventListener('click', () => {
+    if (!confirm('Xoá hết kết quả đã lưu?')) return;
+    times = []; save(); renderList();
+    tBtn.textContent = '0.00';
+  });
+
+  // phím Space trên máy tính
+  const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName);
+  document.addEventListener('keydown', e => {
+    if (typing() || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (state === 'running'){ e.preventDefault(); stop(); return; }
+    if (e.code === 'Space'){
+      e.preventDefault();
+      if (!e.repeat && (state === 'idle' || state === 'stopped')){ setState('idle'); press(); }
+    }
+  });
+  document.addEventListener('keyup', e => {
+    if (e.code !== 'Space' || typing()) return;
+    e.preventDefault();
+    release();
+  });
+  // chạm / chuột vào đồng hồ
+  tBtn.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (state === 'stopped') setState('idle');
+    press();
+  });
+  tBtn.addEventListener('pointerup', release);
+  tBtn.addEventListener('pointercancel', () => { clearTimeout(holdTimer); if (state !== 'running') setState('idle'); });
+  tBtn.addEventListener('contextmenu', e => e.preventDefault());
+  tBtn.addEventListener('click', e => e.preventDefault());
+
+  setState('idle');
+  renderList();
 })();
