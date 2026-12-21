@@ -6,6 +6,7 @@
 <title>Rubik — ĐÔNG QUÂN'S CORNER</title>
 <meta name="description" content="Học giải khối Rubik: ký hiệu xoay, trang A4 để in và video minh hoạ.">
 <link rel="stylesheet" href="/assets/css/style.css">
+<link rel="stylesheet" href="/rubik/3x3/full-scramble.css?v=1">
 </head>
 <body>
 
@@ -37,6 +38,15 @@
   <p>Học giải khối Rubik từng bước: trang A4 để in ra dán bàn học, kèm video có khối xoay minh hoạ từng ký hiệu.</p>
 </div>
 
+<section class="rubik-practice" id="scramble-toan-khoi">
+  <h2>Scramble &amp; đồng hồ bấm giờ ⏱️</h2>
+  <p>Dùng để luyện giải cả khối 3x3 từ đầu đến cuối. Cầm khối đã giải đúng 6 mặt: <strong>vàng trên, xanh lá trước</strong>, rồi làm theo 20 bước bên dưới. Bấm “Xem hình sau khi xáo” để so khối của mình với hình: nếu giống hệt là đã xáo đúng.</p>
+  <p>Xáo xong thì dùng <strong>đồng hồ bấm giờ</strong>. Trên máy tính: giữ phím Space đến khi số chuyển xanh, thả ra là bắt đầu, bấm phím bất kỳ để dừng. Trên điện thoại / iPad: chạm giữ vào đồng hồ, nhấc tay ra là bắt đầu, chạm lần nữa để dừng. Kết quả được lưu trên máy này, và mỗi lần dừng sẽ tự ra scramble mới.</p>
+  <div id="full-scramble"></div>
+</section>
+
+<div class="rubik-lessons-title"><h2>Các bài học 📚</h2></div>
+
 <div class="item-list" id="item-list">
   <p class="empty-state">Loading list…</p>
 </div>
@@ -47,5 +57,6 @@
 </footer>
 
 <script src="/assets/js/list-loader.js" data-folder="/rubik/" data-target="item-list" data-noun="bài"></script>
+<script src="/rubik/3x3/full-scramble.js?v=2"></script>
 </body>
 </html>

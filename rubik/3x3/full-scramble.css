@@ -1,0 +1,37 @@
+/* Scramble toàn khối + đồng hồ bấm giờ (trang Góc Rubik) */
+.rubik-practice { max-width: var(--max-width); margin: 0 auto; padding: 8px 24px 28px; }
+.rubik-practice h2 { margin-bottom: 6px; }
+.rubik-practice > p { margin-top: 0; }
+.rubik-lessons-title { max-width: var(--max-width); margin: 0 auto; padding: 18px 24px 0; }
+.rubik-lessons-title h2 { padding-top: 18px; border-top: 2px dashed var(--paper-line); margin-bottom: 0; }
+.tr-card { background: #fff; border-radius: 14px; box-shadow: var(--shadow-card); padding: 20px 22px; }
+.tr-lab { margin: 0; font-size: .9rem; color: var(--ink-faint); max-width: none; }
+.tr-scr { margin: 8px 0 16px; font-family: var(--font-display); font-weight: 700; font-size: clamp(22px, 3.6vw, 32px); line-height: 1.35; word-spacing: .25em; max-width: none; }
+.tr-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.tr-btns .btn { font-size: 1rem; padding: 12px 18px; }
+.tr-btns .btn:disabled { opacity: .45; cursor: default; }
+.tr-cap { font-size: .75rem; color: var(--ink-faint); }
+.fs-pic { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 18px; padding-top: 18px; border-top: 2px dashed var(--paper-line); }
+.fs-pic[hidden] { display: none; }
+.fs-pic .tr-cap { text-align: center; }
+.fs-timer-wrap { margin-top: 18px; background: #fff; border-radius: 14px; box-shadow: var(--shadow-card); padding: 20px 22px; text-align: center; }
+.fs-timer { display: block; width: 100%; border: 0; border-radius: 14px; background: var(--ink); color: #fff; padding: 22px 10px; cursor: pointer;
+  font: 700 clamp(56px, 13vw, 110px)/1 var(--font-display); font-variant-numeric: tabular-nums; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.fs-timer[data-state="holding"] { color: #E5484D; }
+.fs-timer[data-state="ready"] { color: #2FD36B; }
+.fs-timer[data-state="running"] { color: var(--accent); }
+.fs-hint { margin: 10px auto 0; font-size: .9rem; color: var(--ink-soft); max-width: none; }
+.fs-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
+.fs-stat { background: var(--paper); border-radius: 10px; padding: 8px 14px; display: flex; flex-direction: column; min-width: 110px; }
+.fs-stat-k { font-size: .78rem; color: var(--ink-faint); }
+.fs-stat-v { font: 700 1.3rem var(--font-display); font-variant-numeric: tabular-nums; }
+.fs-list { text-align: left; margin: 16px 0 10px; padding-left: 40px; }
+.fs-list[hidden] { display: none; }
+.fs-list li { margin: 4px 0; }
+.fs-time { font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 10px; }
+.fs-list li.is-best .fs-time { color: var(--accent-dark); }
+.fs-scr { font-size: .8rem; color: var(--ink-faint); }
+.fs-clear[hidden] { display: none; }
+.fs-clear { font-size: .9rem; }
+html.fs-running .fs-timer { position: fixed; inset: 0; z-index: 300; border-radius: 0; display: flex; align-items: center; justify-content: center; }
+@media (max-width: 600px) { .rubik-practice, .rubik-lessons-title { padding-left: 16px; padding-right: 16px; } }

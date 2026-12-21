@@ -80,29 +80,6 @@ html.a4-open, html.a4-open body { overflow: hidden; }
 .tr-name { font-family: var(--font-display); font-size: 1.7rem; font-weight: 700; line-height: 1.1; }
 .tr-alg { font-weight: 700; font-size: 1.15rem; margin: 6px 0 8px !important; }
 .tr-hint { font-size: .9rem; color: var(--ink-soft); }
-.fs-pic { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 18px; padding-top: 18px; border-top: 2px dashed var(--paper-line); }
-.fs-pic[hidden] { display: none; }
-.fs-pic .tr-cap { text-align: center; }
-.fs-timer-wrap { margin-top: 18px; background: #fff; border-radius: 14px; box-shadow: var(--shadow-card); padding: 20px 22px; text-align: center; }
-.fs-timer { display: block; width: 100%; border: 0; border-radius: 14px; background: var(--ink); color: #fff; padding: 22px 10px; cursor: pointer;
-  font: 700 clamp(56px, 13vw, 110px)/1 var(--font-display); font-variant-numeric: tabular-nums; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.fs-timer[data-state="holding"] { color: #E5484D; }
-.fs-timer[data-state="ready"] { color: #2FD36B; }
-.fs-timer[data-state="running"] { color: var(--accent); }
-.fs-hint { margin: 10px auto 0; font-size: .9rem; color: var(--ink-soft); max-width: none; }
-.fs-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
-.fs-stat { background: var(--paper); border-radius: 10px; padding: 8px 14px; display: flex; flex-direction: column; min-width: 110px; }
-.fs-stat-k { font-size: .78rem; color: var(--ink-faint); }
-.fs-stat-v { font: 700 1.3rem var(--font-display); font-variant-numeric: tabular-nums; }
-.fs-list { text-align: left; margin: 16px 0 10px; padding-left: 40px; }
-.fs-list[hidden] { display: none; }
-.fs-list li { margin: 4px 0; }
-.fs-time { font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 10px; }
-.fs-list li.is-best .fs-time { color: var(--accent-dark); }
-.fs-scr { font-size: .8rem; color: var(--ink-faint); }
-.fs-clear[hidden] { display: none; }
-.fs-clear { font-size: .9rem; }
-html.fs-running .fs-timer { position: fixed; inset: 0; z-index: 300; border-radius: 0; display: flex; align-items: center; justify-content: center; }
 </style>
 </head>
 <body>
@@ -133,7 +110,7 @@ html.fs-running .fs-timer { position: fixed; inset: 0; z-index: 300; border-radi
   <p class="eyebrow">Rubik 3x3 · Bài 3</p>
   <h1>Phương pháp CFOP 🚀</h1>
   <p class="lead">CFOP là cách giải nhanh mà các bạn thi đấu speedcubing dùng: <strong>Cross</strong> (dấu cộng) → <strong>F2L</strong> (hai tầng đầu cùng lúc) → <strong>OLL</strong> (lật mặt vàng) → <strong>PLL</strong> (hoán vị tầng cuối). Học xong <a href="/rubik/rubik-3x3-bai-2-cac-buoc-giai.html">Bài 2 — Các bước giải cơ bản</a> rồi hãy sang bài này.</p>
-  <p>8 trang A4 bên dưới đi từ tổng quan đến kế hoạch luyện tập. Bên dưới các trang có <a href="#scramble-toan-khoi">scramble toàn khối</a> để luyện giải cả khối, <a href="#luyen-tap">máy tạo scramble để luyện OLL &amp; PLL</a> và phần giải thích <a href="#oll-moi-truong-hop">cách đưa mọi trường hợp về 10 OLL</a> và <a href="#pll-moi-truong-hop">về 6 PLL</a>.</p>
+  <p>8 trang A4 bên dưới đi từ tổng quan đến kế hoạch luyện tập. Bên dưới các trang có <a href="#luyen-tap">máy tạo scramble để luyện OLL &amp; PLL</a> và phần giải thích <a href="#oll-moi-truong-hop">cách đưa mọi trường hợp về 10 OLL</a> và <a href="#pll-moi-truong-hop">về 6 PLL</a>. Muốn luyện giải cả khối và bấm giờ thì dùng <a href="/rubik/#scramble-toan-khoi">scramble &amp; đồng hồ ở trang Góc Rubik</a>.</p>
   <p> Bấm vào trang nào để phóng to toàn màn hình, rồi dùng nút ‹ › (hoặc phím mũi tên) để lật sang trang khác.</p>
 
   <div class="cfop-grid">
@@ -194,13 +171,6 @@ html.fs-running .fs-timer { position: fixed; inset: 0; z-index: 300; border-radi
       <figcaption>8. Luyện tập <span>· Kế hoạch luyện tập</span></figcaption>
     </figure>
   </div>
-
-  <section class="cfop-more" id="scramble-toan-khoi">
-    <h2>Scramble toàn khối 🔀</h2>
-    <p>Dùng để luyện giải cả khối từ đầu đến cuối. Cầm khối đã giải đúng 6 mặt: <strong>vàng trên, xanh lá trước</strong>, rồi làm theo 20 bước bên dưới. Bấm “Xem hình sau khi xáo” để so khối của mình với hình: nếu giống hệt là đã xáo đúng.</p>
-    <p>Xáo xong thì dùng <strong>đồng hồ bấm giờ</strong> bên dưới. Trên máy tính: giữ phím Space đến khi số chuyển xanh, thả ra là bắt đầu, bấm phím bất kỳ để dừng. Trên điện thoại / iPad: chạm giữ vào đồng hồ, nhấc tay ra là bắt đầu, chạm lần nữa để dừng. Kết quả được lưu trên máy này, và mỗi lần dừng sẽ tự ra scramble mới.</p>
-    <div id="full-scramble"></div>
-  </section>
 
   <section class="cfop-more" id="luyen-tap">
     <h2>Luyện OLL &amp; PLL 🎯</h2>
@@ -274,7 +244,6 @@ html.fs-running .fs-timer { position: fixed; inset: 0; z-index: 300; border-radi
   <a class="footer-email" href="mailto:coffee@dongquan.net">☕ coffee@dongquan.net</a>
 </footer>
 <script src="/rubik/3x3/a4-viewer.js"></script>
-<script src="/rubik/3x3/full-scramble.js?v=2"></script>
 <script src="/rubik/3x3/cfop-trainer.js"></script>
 </body>
 </html>
