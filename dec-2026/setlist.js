@@ -36,7 +36,7 @@ const SETLISTS = {
       { t: 'O Holy Night',                                k: 'E', sheet: '/dec-2026/sheets/o-holy-night-1.png' },
       { t: 'Silent Night',                                k: 'G' },
       { t: 'Jingle Bells',                                k: 'C' },
-      { t: 'Jingle Bell Rock',                            k: 'D', sheet: '/dec-2026/sheets/jingle-bell-rock-1.png' },
+      { t: 'Jingle Bell Rock',                            k: 'C', sheet: '/dec-2026/sheets/jingle-bell-rock-1.png?v=2' },
       { t: 'Feliz Navidad',                               k: 'E' },
       { t: 'Santa Claus Is Coming to Town',               k: 'A' },
       { t: 'We Wish You a Merry Christmas',               k: 'D' },
