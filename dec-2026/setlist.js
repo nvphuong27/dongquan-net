@@ -28,7 +28,7 @@ const SETLISTS = {
     time: '18h00 – 22h00',
     note: 'Danh sách có thể chưa đủ cho 3 set; sẽ thêm những bài quen thuộc.',
     songs: [
-      { t: 'All I Want for Christmas Is You',            k: 'F', sheet: ['/dec-2026/sheets/all-i-want-for-christmas-is-you-1.png', '/dec-2026/sheets/all-i-want-for-christmas-is-you-2.png'] },
+      { t: 'All I Want for Christmas Is You',            k: 'G', sheet: ['/dec-2026/sheets/all-i-want-for-christmas-is-you-1.png?v=2', '/dec-2026/sheets/all-i-want-for-christmas-is-you-2.png?v=2'] },
       { t: 'Last Christmas',                              k: 'D' },
       { t: 'Snowman',                                     k: 'Db', sheet: '/dec-2026/sheets/snowman-1.png' },
       { t: "It's Beginning to Look a Lot Like Christmas", k: 'Eb / D#' },
