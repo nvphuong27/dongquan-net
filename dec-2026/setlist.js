@@ -33,7 +33,7 @@ const SETLISTS = {
       { t: 'Snowman',                                     k: 'Db', sheet: '/dec-2026/sheets/snowman-1.png' },
       { t: "It's Beginning to Look a Lot Like Christmas", k: 'Eb / D#' },
       { t: 'Have Yourself a Merry Little Christmas',      k: 'F# / Gb' },
-      { t: 'O Holy Night',                                k: 'E', sheet: '/dec-2026/sheets/o-holy-night-1.png' },
+      { t: 'O Holy Night',                                k: 'C', sheet: '/dec-2026/sheets/o-holy-night-1.png?v=2' },
       { t: 'Silent Night',                                k: 'G' },
       { t: 'Jingle Bells',                                k: 'C' },
       { t: 'Jingle Bell Rock',                            k: 'C', sheet: '/dec-2026/sheets/jingle-bell-rock-1.png?v=2' },
